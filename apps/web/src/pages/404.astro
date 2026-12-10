@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { routes } from '../i18n/ui';
+---
+
+<Base lang="fr" title="404" description="Page introuvable / Page not found" alternates={{}} noindex>
+  <section class="container-page grid place-items-center py-20 text-center">
+    <p class="font-mono text-sm font-bold tracking-widest text-accent">GAME OVER</p>
+    <h1 class="mt-4 text-8xl">
+      <span class="mark">404</span>
+    </h1>
+    <p class="mt-6 text-xl">
+      Cette page n’existe pas.{' '}
+      <span lang="en" class="text-muted">
+        This page doesn’t exist.
+      </span>
+    </p>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a href={routes.home.fr} class="btn btn-primary">
+        ↺ Accueil
+      </a>
+      <a href={routes.home.en} class="btn btn-secondary" hreflang="en">
+        ↺ Home
+      </a>
+    </div>
+  </section>
+</Base>

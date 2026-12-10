@@ -1,0 +1,127 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const field =
+  'mt-1 w-full rounded-xl border-3 border-ink bg-surface px-4 py-3 text-ink placeholder:text-muted focus:outline-none focus-visible:shadow-[4px_4px_0_var(--accent-2)]';
+---
+
+<form
+  method="post"
+  action="/api/contact"
+  class="sticker space-y-5 bg-pink p-6 text-on-pastel sm:p-8"
+  data-contact-form
+  data-msg-success={t('form.success')}
+  data-msg-error={t('form.error')}
+  data-msg-rate={t('form.rateLimited')}
+  data-msg-sending={t('form.sending')}
+>
+  <input type="hidden" name="lang" value={lang} />
+  <input type="hidden" name="ts" value="" />
+  <!-- Honeypot: invisible to humans, bots fill it. -->
+  <div class="absolute -left-[9999px]" aria-hidden="true">
+    <label>
+      Website <input type="text" name="website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+
+  <div>
+    <label for="cf-name" class="font-display font-bold">
+      {t('form.name')}
+    </label>
+    <input
+      id="cf-name"
+      name="name"
+      required
+      minlength="2"
+      maxlength="100"
+      autocomplete="name"
+      class={field}
+    />
+  </div>
+  <div>
+    <label for="cf-email" class="font-display font-bold">
+      {t('form.email')}
+    </label>
+    <input
+      id="cf-email"
+      name="email"
+      type="email"
+      required
+      maxlength="200"
+      autocomplete="email"
+      class={field}
+    />
+  </div>
+  <div>
+    <label for="cf-message" class="font-display font-bold">
+      {t('form.message')}
+    </label>
+    <textarea
+      id="cf-message"
+      name="message"
+      required
+      minlength="10"
+      maxlength="5000"
+      rows="6"
+      class={field}
+    ></textarea>
+  </div>
+
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <button type="submit" class="btn btn-ghost">
+      {t('form.send')} →
+    </button>
+    <p class="text-sm">{t('form.privacy')}</p>
+  </div>
+  <p role="status" aria-live="polite" class="font-semibold empty:hidden" data-form-status></p>
+</form>
+
+<script>
+  type Umami = { track: (event: string, data?: Record<string, unknown>) => void };
+
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    // Time-trap: bots usually submit instantly.
+    const ts = form.elements.namedItem('ts') as HTMLInputElement;
+    ts.value = String(Date.now());
+
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const label = button.textContent;
+    const msg = form.dataset;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      button.textContent = msg.msgSending ?? '…';
+      status.textContent = '';
+
+      let ok = false;
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        ok = res.ok;
+        status.textContent = ok
+          ? msg.msgSuccess!
+          : res.status === 429
+            ? msg.msgRate!
+            : msg.msgError!;
+        if (ok) form.reset();
+      } catch {
+        status.textContent = msg.msgError!;
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+        ts.value = String(Date.now());
+        (window as unknown as { umami?: Umami }).umami?.track('contact_submit', { success: ok });
+      }
+    });
+  });
+</script>

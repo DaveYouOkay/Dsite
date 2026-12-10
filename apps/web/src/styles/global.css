@@ -1,0 +1,260 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Theme is driven by <html data-theme="light|dark"> (set before first paint in Base.astro). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ── Design tokens: "Pastel Bold" ──────────────────────────────────────────
+   Rule: pastels are FILLS, never text. Text on pastel uses --on-pastel. */
+:root {
+  color-scheme: light;
+  --bg: #fff6fb;
+  --surface: #ffffff;
+  --pink: #f9c6e0;
+  --lilac: #d9ccff;
+  --peach: #ffe0cc;
+  --ink: #2a1240;
+  --muted: #6b5a80;
+  --accent: #c2187a;
+  --accent-2: #6d3be0;
+  --on-pastel: #2a1240;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #160e22;
+  --surface: #22163a;
+  --pink: #f5a3cf;
+  --lilac: #b9a4ff;
+  --peach: #ffc9a8;
+  --ink: #f7eeff;
+  --muted: #bdb0d4;
+  --accent: #ff8fcb;
+  --accent-2: #a98bff;
+  --on-pastel: #1d0b2e;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-pink: var(--pink);
+  --color-lilac: var(--lilac);
+  --color-peach: var(--peach);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-on-pastel: var(--on-pastel);
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent-2);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--pink);
+    color: var(--on-pastel);
+  }
+}
+
+/* No transitions or animations anywhere: hover/focus states change instantly. */
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  /* Neo-brutalist "sticker": thick outline + hard offset shadow */
+  .sticker {
+    border: 3px solid var(--ink);
+    border-radius: 1.25rem;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .sticker-sm {
+    border: 2px solid var(--ink);
+    border-radius: 0.9rem;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  a.sticker:hover,
+  a.sticker:focus-visible {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.7rem 1.3rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 var(--ink);
+    color: var(--on-pastel);
+    cursor: pointer;
+  }
+  .btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .btn-primary {
+    background: var(--pink);
+  }
+  .btn-secondary {
+    background: var(--lilac);
+  }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    padding: 0.15rem 0.6rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* Highlighter underline for big titles */
+  .mark {
+    background: linear-gradient(transparent 58%, var(--pink) 58%, var(--pink) 92%, transparent 92%);
+    padding-inline: 0.1em;
+  }
+  [data-theme='dark'] .mark {
+    background: linear-gradient(
+      transparent 58%,
+      color-mix(in oklab, var(--accent-2) 55%, transparent) 58%,
+      color-mix(in oklab, var(--accent-2) 55%, transparent) 92%,
+      transparent 92%
+    );
+  }
+
+  .link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  /* Markdown content */
+  .prose {
+    max-width: 68ch;
+    font-size: 1.05rem;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose h2 {
+    font-size: 1.75rem;
+    margin-top: 2em;
+  }
+  .prose h3 {
+    font-size: 1.3rem;
+    margin-top: 1.6em;
+  }
+  .prose a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.4em;
+  }
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .prose li + li {
+    margin-top: 0.35em;
+  }
+  .prose blockquote {
+    border-left: 4px solid var(--lilac);
+    padding-left: 1em;
+    color: var(--muted);
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: color-mix(in oklab, var(--lilac) 35%, transparent);
+    padding: 0.1em 0.35em;
+    border-radius: 0.35em;
+  }
+  .prose pre {
+    border: 2px solid var(--ink);
+    border-radius: 0.9rem;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.9rem;
+  }
+  .prose pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose img {
+    border: 3px solid var(--ink);
+    border-radius: 1rem;
+  }
+}

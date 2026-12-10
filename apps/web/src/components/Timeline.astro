@@ -1,0 +1,29 @@
+---
+import { timeline } from '../data/profile';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<ol class="relative space-y-6 border-l-3 border-ink pl-6">
+  {timeline.map((item) => (
+    <li class="relative">
+      <span
+        class:list={[
+          'absolute top-6 -left-[2.15rem] h-5 w-5 rounded-full border-3 border-ink',
+          item.kind === 'work' ? 'bg-pink' : 'bg-lilac',
+        ]}
+        aria-hidden="true"
+      />
+      <div class="sticker-sm bg-surface p-5">
+        <p class="font-mono text-xs font-bold text-accent">{item.period}</p>
+        <h3 class="mt-1 text-xl">{item.title[lang]}</h3>
+        <p class="font-semibold">{item.org}</p>
+        <p class="mt-2 text-muted">{item.description[lang]}</p>
+      </div>
+    </li>
+  ))}
+</ol>

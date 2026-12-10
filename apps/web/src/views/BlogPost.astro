@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { slugsIn, type Post } from '../lib/content';
+import { blogPath, dateFormat, otherLang, routes, useTranslations } from '../i18n/ui';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { data, lang, slug } = post;
+const t = useTranslations(lang);
+const { Content } = await render(post);
+const other = otherLang(lang);
+const alternates = {
+  [lang]: blogPath(lang, slug),
+  ...((await slugsIn('blog', other)).has(slug) ? { [other]: blogPath(other, slug) } : {}),
+};
+---
+
+<Base
+  lang={lang}
+  title={data.title}
+  description={data.description}
+  alternates={alternates}
+  ogType="article"
+>
+  <article class="container-page pt-8">
+    <a href={routes.blog[lang]} class="link">
+      ← {t('blog.title')}
+    </a>
+    <header class="mt-8 max-w-3xl">
+      <p class="font-mono text-sm text-muted">
+        <time datetime={data.date.toISOString()}>{dateFormat(lang, data.date)}</time>
+      </p>
+      <h1 class="mt-2 text-5xl">
+        <span class="mark">{data.title}</span>
+      </h1>
+    </header>
+    <div class="prose mt-10">
+      <Content />
+    </div>
+  </article>
+</Base>

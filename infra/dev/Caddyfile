@@ -1,0 +1,13 @@
+# Local mirror of infra/proxy/sites/portfolio.caddy (HTTP only).
+:80 {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy api:8787
+	}
+	handle_path /insights/* {
+		reverse_proxy umami:3000
+	}
+	handle {
+		reverse_proxy web:8080
+	}
+}

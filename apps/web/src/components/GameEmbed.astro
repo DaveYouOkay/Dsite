@@ -1,0 +1,53 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  src: string;
+  title: string;
+  slug: string;
+}
+const { lang, src, title, slug } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<!-- The WebGL build is only fetched after an explicit click, so the page stays light. -->
+<div
+  class="sticker overflow-hidden bg-lilac text-on-pastel"
+  data-game-embed
+  data-src={src}
+  data-title={title}
+>
+  <div class="flex aspect-video flex-col items-center justify-center gap-4 p-6 text-center">
+    <p class="font-mono text-xs font-bold tracking-widest">INSERT COIN</p>
+    <button
+      type="button"
+      class="btn btn-primary text-lg"
+      data-game-play
+      data-umami-event="game_play"
+      data-umami-event-slug={slug}
+    >
+      ▶ {t('project.play')}: {title}
+    </button>
+    <p class="max-w-sm text-sm">{t('project.playHint')}</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-game-embed]').forEach((el) => {
+    el.querySelector('[data-game-play]')?.addEventListener(
+      'click',
+      () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = el.dataset.src ?? '';
+        iframe.title = el.dataset.title ?? 'Game';
+        iframe.className = 'block aspect-video w-full';
+        iframe.allow = 'fullscreen; gamepad; autoplay';
+        iframe.setAttribute('allowfullscreen', '');
+        el.replaceChildren(iframe);
+        iframe.focus();
+      },
+      { once: true },
+    );
+  });
+</script>

@@ -1,0 +1,52 @@
+# Run the PRODUCTION images locally (no TLS), to test Dockerfiles before deploying:
+#   docker compose -f compose.dev.yml up --build
+#   → http://localhost:8080
+# Add analytics with:  docker compose -f compose.dev.yml --profile analytics up --build
+# For day-to-day work, `pnpm dev` (hot reload) is faster.
+name: dsite-dev
+
+services:
+  proxy:
+    image: caddy:2.11-alpine
+    ports: ['8080:80']
+    volumes:
+      - ./infra/dev/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [web, api]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        SITE_URL: http://localhost:8080
+        PUBLIC_UMAMI_WEBSITE_ID: ${PUBLIC_UMAMI_WEBSITE_ID:-}
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file:
+      - path: apps/api/.env
+        required: false
+
+  umami:
+    profiles: [analytics]
+    image: ghcr.io/umami-software/umami:3.5.1
+    environment:
+      DATABASE_URL: postgresql://umami:umami@db:5432/umami
+      APP_SECRET: dev-only-secret
+    ports: ['3000:3000']
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    profiles: [analytics]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: umami
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U umami -d umami']
+      interval: 5s
+      retries: 10

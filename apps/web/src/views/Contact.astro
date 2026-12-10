@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import ContactForm from '../components/ContactForm.astro';
+import CvButton from '../components/CvButton.astro';
+import { profile } from '../data/profile';
+import { alternatesFor, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Base
+  lang={lang}
+  title={t('contact.title')}
+  description={t('contact.intro')}
+  alternates={alternatesFor('contact')}
+>
+  <section class="container-page pt-8">
+    <SectionTitle as="h1">{t('contact.title')}</SectionTitle>
+    <p class="-mt-4 max-w-2xl text-lg text-muted">{t('contact.intro')}</p>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+      <ContactForm lang={lang} />
+
+      <aside class="sticker h-fit space-y-5 bg-lilac p-6 text-on-pastel">
+        <p class="kicker !text-on-pastel">{t('contact.direct')}</p>
+        <a
+          href={`mailto:${profile.email}`}
+          class="block font-display text-xl font-extrabold break-all underline underline-offset-4"
+        >
+          {profile.email}
+        </a>
+        <ul class="flex flex-wrap gap-2">
+          {profile.socials.map((s) => (
+            <li>
+              <a
+                href={s.url}
+                class="chip bg-surface text-ink"
+                rel="me noopener"
+                target="_blank"
+                data-umami-event="social_click"
+                data-umami-event-network={s.network}
+              >
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <CvButton lang={lang} source="contact" variant="ghost" />
+      </aside>
+    </div>
+  </section>
+</Base>

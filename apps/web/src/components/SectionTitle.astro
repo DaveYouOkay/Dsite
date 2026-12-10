@@ -1,0 +1,16 @@
+---
+interface Props {
+  kicker?: string;
+  as?: 'h1' | 'h2';
+}
+const { kicker, as: Tag = 'h2' } = Astro.props;
+---
+
+<div class="mb-8">
+  {kicker && <p class="kicker mb-2">{kicker}</p>}
+  <Tag class:list={[Tag === 'h1' ? 'text-5xl sm:text-6xl' : 'text-4xl sm:text-5xl']}>
+    <span class="mark">
+      <slot />
+    </span>
+  </Tag>
+</div>

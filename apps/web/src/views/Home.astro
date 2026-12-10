@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import PlayerCard from '../components/PlayerCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SkillGrid from '../components/SkillGrid.astro';
+import CvButton from '../components/CvButton.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { profile } from '../data/profile';
+import { getProjects } from '../lib/content';
+import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const featured = (
+  projects.filter((p) => p.data.featured).length
+    ? projects.filter((p) => p.data.featured)
+    : projects
+).slice(0, 3);
+---
+
+<Base lang={lang} description={t('meta.home')} alternates={alternatesFor('home')} ogType="profile">
+  <!-- Hero -->
+  <section class="container-page grid items-center gap-12 pt-8 pb-20 lg:grid-cols-[1.4fr_1fr] lg:pt-16">
+    <div>
+      {profile.availability && (
+        <p class="sticker-sm mb-6 inline-flex items-center gap-2 bg-surface px-3 py-1 font-mono text-xs font-bold">
+          <span class="h-2.5 w-2.5 rounded-full bg-[#2fbf71]" aria-hidden="true" />
+          {profile.availability[lang]}
+        </p>
+      )}
+      <p class="font-display text-2xl font-bold text-muted">{t('hero.hello')}</p>
+      <h1 class="mt-1 text-6xl sm:text-7xl lg:text-8xl">
+        <span class="mark">{profile.name}</span>
+      </h1>
+      <p class="mt-5 font-display text-2xl font-bold text-accent sm:text-3xl">
+        {profile.role[lang]}
+      </p>
+      <p class="mt-4 max-w-xl text-lg text-muted">{profile.tagline[lang]}</p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <CvButton lang={lang} source="home_hero" />
+        <a href={routes.projects[lang]} class="btn btn-secondary">
+          {t('cta.projects')} →
+        </a>
+      </div>
+    </div>
+    <PlayerCard lang={lang} />
+  </section>
+
+  <!-- Featured projects -->
+  <section class="container-page py-12" aria-labelledby="featured">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <SectionTitle kicker="01">
+        <span id="featured">{t('home.featured')}</span>
+      </SectionTitle>
+      <a href={routes.projects[lang]} class="link mb-8">
+        {t('home.allProjects')}
+      </a>
+    </div>
+    <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((p) => (
+        <li>
+          <ProjectCard project={p} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Skills -->
+  <section class="container-page py-12" aria-labelledby="skills">
+    <SectionTitle kicker="02">
+      <span id="skills">{t('home.skills')}</span>
+    </SectionTitle>
+    <SkillGrid lang={lang} />
+  </section>
+
+  <!-- CTA -->
+  <section class="container-page py-12">
+    <div class="sticker flex flex-col gap-6 bg-peach p-8 text-on-pastel sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <h2 class="text-4xl sm:text-5xl">{t('home.ctaTitle')}</h2>
+        <p class="mt-3 text-lg">{t('home.ctaText')}</p>
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <a href={routes.contact[lang]} class="btn btn-ghost">
+          {t('cta.contact')}
+        </a>
+        <CvButton lang={lang} source="home_cta" variant="primary" />
+      </div>
+    </div>
+  </section>
+</Base>

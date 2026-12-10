@@ -1,0 +1,36 @@
+---
+import { cvPath, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Where the click came from, for analytics (home, about…). */
+  source: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+}
+const { lang, source, variant = 'primary' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<a
+  href={cvPath(lang)}
+  download
+  class={`btn btn-${variant}`}
+  data-umami-event="cv_download"
+  data-umami-event-lang={lang}
+  data-umami-event-source={source}
+>
+  <svg
+    class="h-5 w-5"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"></path>
+  </svg>
+  {t('cta.cv')}
+  <span class="font-mono text-xs opacity-80">PDF</span>
+</a>

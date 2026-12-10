@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { getProjects } from '../lib/content';
+import { alternatesFor, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const categories = (['web', 'game', 'vr', 'tool'] as const).filter((c) =>
+  projects.some((p) => p.data.category.includes(c)),
+);
+---
+
+<Base
+  lang={lang}
+  title={t('projects.title')}
+  description={t('projects.intro')}
+  alternates={alternatesFor('projects')}
+>
+  <section class="container-page pt-8">
+    <SectionTitle as="h1">{t('projects.title')}</SectionTitle>
+    <p class="-mt-4 max-w-2xl text-lg text-muted">{t('projects.intro')}</p>
+
+    <!-- Filter (progressive enhancement: hidden until JS runs; without JS every project is shown) -->
+    <div
+      role="group"
+      aria-label={t('filter.label')}
+      class="mt-8 hidden flex-wrap gap-3"
+      data-filter-bar
+    >
+      <button type="button" class="btn btn-secondary" aria-pressed="true" data-filter="all">
+        {t('filter.all')}
+      </button>
+      {categories.map((c) => (
+        <button type="button" class="btn btn-ghost" aria-pressed="false" data-filter={c}>
+          {t(`cat.${c}`)}
+        </button>
+      ))}
+    </div>
+
+    <ul class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3" data-project-list>
+      {projects.map((p) => (
+        <li>
+          <ProjectCard project={p} headingLevel="h2" />
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter-bar]');
+  const items = document.querySelectorAll<HTMLElement>('[data-project-list] > li');
+  if (bar) {
+    bar.classList.replace('hidden', 'flex');
+    const buttons = bar.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter!;
+        buttons.forEach((b) => {
+          const on = b === btn;
+          b.setAttribute('aria-pressed', String(on));
+          b.classList.toggle('btn-secondary', on);
+          b.classList.toggle('btn-ghost', !on);
+        });
+        items.forEach((li) => {
+          const cats =
+            li.querySelector('[data-category]')?.getAttribute('data-category')?.split(' ') ?? [];
+          li.hidden = f !== 'all' && !cats.includes(f);
+        });
+      }),
+    );
+  }
+</script>

@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { getPosts } from '../lib/content';
+import { alternatesFor, blogPath, dateFormat, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+---
+
+<Base
+  lang={lang}
+  title={t('blog.title')}
+  description={t('blog.intro')}
+  alternates={alternatesFor('blog')}
+  noindex={posts.length === 0}
+>
+  <section class="container-page pt-8">
+    <SectionTitle as="h1">{t('blog.title')}</SectionTitle>
+    <p class="-mt-4 text-lg text-muted">{t('blog.intro')}</p>
+    {posts.length === 0 ? (
+      <p class="mt-10">{t('blog.empty')}</p>
+    ) : (
+      <ul class="mt-10 grid max-w-3xl gap-6">
+        {posts.map((p) => (
+          <li>
+            <a href={blogPath(lang, p.slug)} class="sticker block bg-surface p-6">
+              <p class="font-mono text-xs text-muted">{dateFormat(lang, p.data.date)}</p>
+              <h2 class="mt-1 text-2xl">{p.data.title}</h2>
+              <p class="mt-2 text-muted">{p.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>

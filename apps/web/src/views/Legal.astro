@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { profile } from '../data/profile';
+import { alternatesFor, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const fr = lang === 'fr';
+// TODO: double-check this page before launch (French LCEN requires publisher + host identification).
+---
+
+<Base
+  lang={lang}
+  title={t('legal.title')}
+  description={t('legal.title')}
+  alternates={alternatesFor('legal')}
+>
+  <section class="container-page pt-8">
+    <SectionTitle as="h1">{t('legal.title')}</SectionTitle>
+    <div class="prose">
+      <h2>{fr ? 'Éditeur' : 'Publisher'}</h2>
+      <p>
+        {profile.name}, <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      </p>
+
+      <h2>{fr ? 'Hébergement' : 'Hosting'}</h2>
+      <p>
+        OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.{' '}
+        {fr ? 'Serveur situé dans l’Union européenne.' : 'Server located in the European Union.'}
+      </p>
+
+      <h2>{fr ? 'Mesure d’audience' : 'Analytics'}</h2>
+      <p>
+        {fr
+          ? 'Ce site utilise Umami, un outil de mesure d’audience auto-hébergé. Il ne dépose aucun cookie, ne collecte aucune donnée personnelle et ne permet pas de vous suivre d’un site à l’autre. Les statistiques sont agrégées et anonymes ; aucun bandeau de consentement n’est donc nécessaire.'
+          : 'This site uses Umami, a self-hosted analytics tool. It sets no cookies, collects no personal data and cannot track you across sites. Statistics are aggregated and anonymous, so no consent banner is required.'}
+      </p>
+
+      <h2>{fr ? 'Formulaire de contact' : 'Contact form'}</h2>
+      <p>
+        {fr
+          ? 'Les informations envoyées via le formulaire (nom, email, message) me sont transmises par email uniquement pour vous répondre. Elles ne sont ni stockées sur le serveur, ni partagées.'
+          : 'Information sent through the form (name, email, message) is forwarded to me by email only to reply to you. It is neither stored on the server nor shared.'}
+      </p>
+
+      <h2>{fr ? 'Stockage local' : 'Local storage'}</h2>
+      <p>
+        {fr
+          ? 'Votre choix de thème (clair/sombre) est mémorisé dans votre navigateur (localStorage). Il n’est jamais envoyé au serveur.'
+          : 'Your theme choice (light/dark) is saved in your browser (localStorage). It is never sent to the server.'}
+      </p>
+
+      <h2>{fr ? 'Vos droits' : 'Your rights'}</h2>
+      <p>
+        {fr
+          ? 'Conformément au RGPD, vous pouvez demander l’accès ou la suppression de vos données en m’écrivant à l’adresse ci-dessus.'
+          : 'Under the GDPR, you can request access to or deletion of your data by writing to the address above.'}
+      </p>
+    </div>
+  </section>
+</Base>

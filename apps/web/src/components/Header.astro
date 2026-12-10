@@ -1,0 +1,101 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { profile } from '../data/profile';
+import { getPosts } from '../lib/content';
+import { languages, otherLang, routes, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+const otherHref = alternates[other] ?? routes.home[other];
+
+// The blog link only shows up once there is at least one published post.
+const hasPosts = (await getPosts(lang)).length > 0;
+const links = [
+  { href: routes.projects[lang], label: t('nav.projects') },
+  { href: routes.about[lang], label: t('nav.about') },
+  ...(hasPosts ? [{ href: routes.blog[lang], label: t('nav.blog') }] : []),
+  { href: routes.contact[lang], label: t('nav.contact') },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(href);
+---
+
+<header class="relative z-20">
+  <div class="container-page flex items-center justify-between gap-4 py-5">
+    <a
+      href={routes.home[lang]}
+      class="sticker-sm bg-pink px-3 py-1 font-display text-xl font-extrabold text-on-pastel"
+      aria-label={`${profile.name}, ${t('nav.home')}`}
+    >
+      {profile.initials}
+    </a>
+
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-1 font-display font-bold">
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class:list={[
+                'rounded-full px-4 py-2 hover:bg-lilac hover:text-on-pastel',
+                isActive(l.href) && 'bg-ink text-bg',
+              ]}
+              aria-current={isActive(l.href) ? 'page' : undefined}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={otherHref}
+        hreflang={other}
+        lang={other}
+        class="sticker-sm grid h-11 min-w-11 place-items-center bg-surface px-2 font-mono text-sm font-bold"
+        aria-label={t('lang.switch')}
+        title={languages[other]}
+        data-umami-event="lang_switch"
+        data-umami-event-to={other}
+      >
+        {other.toUpperCase()}
+      </a>
+      <ThemeToggle label={t('theme.toggle')} />
+
+      <details class="relative md:hidden">
+        <summary class="sticker-sm grid h-11 cursor-pointer list-none place-items-center bg-lilac px-3 font-display font-bold text-on-pastel [&::-webkit-details-marker]:hidden">
+          {t('nav.menu')}
+        </summary>
+        <nav aria-label="Mobile" class="sticker absolute right-0 mt-3 w-56 bg-surface p-2">
+          <ul class="font-display text-lg font-bold">
+            <li>
+              <a
+                href={routes.home[lang]}
+                class="block rounded-lg px-3 py-2 hover:bg-pink hover:text-on-pastel"
+              >
+                {t('nav.home')}
+              </a>
+            </li>
+            {links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  class="block rounded-lg px-3 py-2 hover:bg-pink hover:text-on-pastel"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../lib/content';
+import { dateFormat, projectPath, useTranslations } from '../i18n/ui';
+
+interface Props {
+  project: Project;
+  headingLevel?: 'h2' | 'h3';
+}
+const { project, headingLevel: H = 'h3' } = Astro.props;
+const { data, lang, slug } = project;
+const t = useTranslations(lang);
+const tones = { web: 'bg-pink', game: 'bg-lilac', vr: 'bg-peach', tool: 'bg-surface' } as const;
+const mainCat = data.category[0];
+---
+
+<article data-category={data.category.join(' ')} class="h-full">
+  <a
+    href={projectPath(lang, slug)}
+    class="sticker flex h-full flex-col overflow-hidden bg-surface"
+    data-umami-event="project_open"
+    data-umami-event-slug={slug}
+    data-umami-event-category={mainCat}
+  >
+    <div class:list={['relative aspect-[16/10] border-b-3 border-ink', tones[mainCat]]}>
+      {data.cover ? (
+        <Image
+          src={data.cover}
+          alt={data.coverAlt ?? ''}
+          widths={[400, 800]}
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+          class="h-full w-full object-cover"
+        />
+      ) : (
+        <div class="grid h-full place-items-center p-6 text-on-pastel" aria-hidden="true">
+          <span class="font-display text-5xl font-extrabold opacity-80">
+            {data.title.slice(0, 2)}
+          </span>
+        </div>
+      )}
+      <ul class="absolute top-3 left-3 flex gap-1.5">
+        {data.category.map((c) => (
+          <li class="chip border-on-pastel bg-surface text-ink dark:bg-bg">{t(`cat.${c}`)}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="flex flex-1 flex-col gap-3 p-5">
+      <H class="text-2xl">{data.title}</H>
+      <p class="text-muted">{data.summary}</p>
+      <ul class="mt-auto flex flex-wrap gap-1.5 pt-2" aria-label={t('project.stack')}>
+        {data.stack.slice(0, 4).map((s) => (
+          <li class="chip text-accent-2">{s}</li>
+        ))}
+      </ul>
+      <p class="font-mono text-xs text-muted">{dateFormat(lang, data.date)}</p>
+    </div>
+  </a>
+</article>

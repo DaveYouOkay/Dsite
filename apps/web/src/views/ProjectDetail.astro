@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import GameEmbed from '../components/GameEmbed.astro';
+import type { Project } from '../lib/content';
+import { slugsIn } from '../lib/content';
+import { dateFormat, otherLang, projectPath, routes, useTranslations } from '../i18n/ui';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { data, lang, slug } = project;
+const t = useTranslations(lang);
+const { Content } = await render(project);
+
+const other = otherLang(lang);
+const alternates = {
+  [lang]: projectPath(lang, slug),
+  ...((await slugsIn('projects', other)).has(slug) ? { [other]: projectPath(other, slug) } : {}),
+};
+
+const linkLabels = { github: 'GitHub', demo: 'Demo', itch: 'itch.io', video: 'Video' } as const;
+const links = Object.entries(data.links).filter(([, url]) => url) as [
+  keyof typeof linkLabels,
+  string,
+][];
+---
+
+<Base
+  lang={lang}
+  title={data.title}
+  description={data.summary}
+  alternates={alternates}
+  ogType="article"
+>
+  <article class="container-page pt-8">
+    <a href={routes.projects[lang]} class="link">
+      {t('project.back')}
+    </a>
+
+    <header class="mt-8 max-w-3xl">
+      <ul class="flex flex-wrap gap-2">
+        {data.category.map((c) => (
+          <li class="chip text-accent">{t(`cat.${c}`)}</li>
+        ))}
+      </ul>
+      <h1 class="mt-4 text-5xl sm:text-6xl">
+        <span class="mark">{data.title}</span>
+      </h1>
+      <p class="mt-5 text-xl text-muted">{data.summary}</p>
+    </header>
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-[1fr_20rem]">
+      <div class="min-w-0 space-y-10">
+        {data.webgl && <GameEmbed lang={lang} src={data.webgl} title={data.title} slug={slug} />}
+        {data.cover && (
+          <Image
+            src={data.cover}
+            alt={data.coverAlt ?? ''}
+            widths={[800, 1200]}
+            sizes="(min-width: 1024px) 800px, 100vw"
+            class="sticker w-full"
+          />
+        )}
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="sticker h-fit space-y-5 bg-surface p-6 lg:sticky lg:top-6">
+        <dl class="space-y-4">
+          <div>
+            <dt class="kicker">{t('project.role')}</dt>
+            <dd class="mt-1 font-semibold">{data.role}</dd>
+          </div>
+          <div>
+            <dt class="kicker">{t('project.stack')}</dt>
+            <dd class="mt-2">
+              <ul class="flex flex-wrap gap-1.5">
+                {data.stack.map((s) => (
+                  <li class="chip text-accent-2">{s}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt class="kicker">{t('project.date')}</dt>
+            <dd class="mt-1">{dateFormat(lang, data.date)}</dd>
+          </div>
+        </dl>
+        {links.length > 0 && (
+          <div>
+            <p class="kicker">{t('project.links')}</p>
+            <ul class="mt-3 flex flex-col gap-3">
+              {links.map(([type, url]) => (
+                <li>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-secondary w-full"
+                    data-umami-event="project_link"
+                    data-umami-event-slug={slug}
+                    data-umami-event-type={type}
+                  >
+                    {linkLabels[type]} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </article>
+</Base>

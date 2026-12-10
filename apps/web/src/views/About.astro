@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Timeline from '../components/Timeline.astro';
+import SkillGrid from '../components/SkillGrid.astro';
+import CvButton from '../components/CvButton.astro';
+import PlayerCard from '../components/PlayerCard.astro';
+import { profile } from '../data/profile';
+import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<Base
+  lang={lang}
+  title={t('about.title')}
+  description={profile.tagline[lang]}
+  alternates={alternatesFor('about')}
+  ogType="profile"
+>
+  <section class="container-page grid gap-12 pt-8 lg:grid-cols-[1.4fr_1fr]">
+    <div>
+      <SectionTitle as="h1">{t('about.title')}</SectionTitle>
+      <div class="prose">
+        {profile.bio[lang].map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <CvButton lang={lang} source="about" />
+        <a href={routes.contact[lang]} class="btn btn-secondary">
+          {t('cta.contact')}
+        </a>
+      </div>
+    </div>
+    <div class="lg:pt-24">
+      <PlayerCard lang={lang} />
+    </div>
+  </section>
+
+  <section class="container-page py-16" aria-labelledby="journey">
+    <SectionTitle kicker="01">
+      <span id="journey">{t('about.timeline')}</span>
+    </SectionTitle>
+    <div class="max-w-3xl">
+      <Timeline lang={lang} />
+    </div>
+  </section>
+
+  <section class="container-page py-8" aria-labelledby="skills">
+    <SectionTitle kicker="02">
+      <span id="skills">{t('home.skills')}</span>
+    </SectionTitle>
+    <SkillGrid lang={lang} />
+  </section>
+</Base>

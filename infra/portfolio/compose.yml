@@ -1,0 +1,118 @@
+# Portfolio stack: david-bezin.fr
+# Run through scripts/deploy.sh (it passes the image tag), or manually:
+#   docker compose --env-file .env --env-file .image.env up -d
+name: portfolio
+
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  logging:
+    driver: json-file
+    options: { max-size: '10m', max-file: '3' }
+
+services:
+  # ── Static site (Astro build served by unprivileged nginx) ──────────────
+  web:
+    <<: *defaults
+    image: ghcr.io/${GHCR_OWNER:?}/dsite-web:${IMAGE_TAG:-latest}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    networks:
+      proxy: { aliases: [portfolio-web] }
+
+  # ── Contact API (Hono) ─────────────────────────────────────────────────
+  api:
+    <<: *defaults
+    image: ghcr.io/${GHCR_OWNER:?}/dsite-api:${IMAGE_TAG:-latest}
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      CONTACT_TO: ${CONTACT_TO:-}
+    networks:
+      proxy: { aliases: [portfolio-api] }
+
+  # ── Analytics (Umami, cookieless) ──────────────────────────────────────
+  umami:
+    <<: *defaults
+    image: ghcr.io/umami-software/umami:${UMAMI_VERSION:-3.5.1}
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:?}@db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:?}
+      DISABLE_TELEMETRY: '1'
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO /dev/null http://127.0.0.1:3000/api/heartbeat || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      internal: {}
+      proxy: { aliases: [portfolio-umami] }
+
+  db:
+    <<: *defaults
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:?}
+    volumes:
+      - umami-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U umami -d umami']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    labels:
+      - docker-volume-backup.stop-during-backup=true
+    networks: [internal] # never exposed to the proxy
+
+  # ── Uptime monitoring ──────────────────────────────────────────────────
+  kuma:
+    <<: *defaults
+    image: louislam/uptime-kuma:2.5.13
+    volumes:
+      - kuma-data:/app/data
+    labels:
+      - docker-volume-backup.stop-during-backup=true
+    networks:
+      proxy: { aliases: [portfolio-kuma] }
+
+  # ── Nightly backups: local archive + optional off-site SFTP copy ───────
+  backup:
+    <<: *defaults
+    image: offen/docker-volume-backup:v2.51.0
+    environment:
+      BACKUP_CRON_EXPRESSION: '0 3 * * *'
+      BACKUP_FILENAME: portfolio-%Y-%m-%dT%H-%M-%S.tar.gz
+      BACKUP_PRUNING_PREFIX: portfolio-
+      BACKUP_RETENTION_DAYS: '7'
+      # Off-site copy to the OVH shared hosting (leave SSH_HOST_NAME empty to disable).
+      SSH_HOST_NAME: ${BACKUP_SSH_HOST:-}
+      SSH_PORT: ${BACKUP_SSH_PORT:-22}
+      SSH_USER: ${BACKUP_SSH_USER:-}
+      SSH_PASSWORD: ${BACKUP_SSH_PASSWORD:-}
+      SSH_REMOTE_PATH: ${BACKUP_SSH_PATH:-/backups/portfolio}
+    volumes:
+      - umami-db:/backup/umami-db:ro
+      - kuma-data:/backup/kuma-data:ro
+      - ./backups:/archive
+      - /var/run/docker.sock:/var/run/docker.sock:ro # to stop db/kuma during the snapshot
+
+networks:
+  proxy:
+    external: true
+  internal:
+    internal: true # no route to the internet
+
+volumes:
+  umami-db:
+  kuma-data:
