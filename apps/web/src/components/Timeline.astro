@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { timeline } from '../data/profile';
 import type { Lang } from '../i18n/ui';
 
@@ -6,23 +7,58 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+
+/** "Lycée Les Eucalyptus" → "LE" (fallback when there is no logo). */
+const initials = (org: string) =>
+  org
+    .replace(/\(.*?\)/g, '')
+    .split(/\s+/)
+    .filter((w) => /^[A-ZÀ-Ý]/.test(w))
+    .slice(-2)
+    .map((w) => w[0])
+    .join('');
 ---
 
 <ol class="relative space-y-6 border-l-3 border-ink pl-6">
   {timeline.map((item) => (
     <li class="relative">
+      <!-- Dot sits on the vertical line, vertically centred on the card -->
       <span
         class:list={[
-          'absolute top-6 -left-[2.15rem] h-5 w-5 rounded-full border-3 border-ink',
+          'absolute top-1/2 -left-[2.15rem] h-5 w-5 -translate-y-1/2 rounded-full border-3 border-ink',
           item.kind === 'work' ? 'bg-pink' : 'bg-lilac',
         ]}
         aria-hidden="true"
       />
-      <div class="sticker-sm bg-surface p-5">
-        <p class="font-mono text-xs font-bold text-accent">{item.period}</p>
-        <h3 class="mt-1 text-xl">{item.title[lang]}</h3>
-        <p class="font-semibold">{item.org}</p>
-        <p class="mt-2 text-muted">{item.description[lang]}</p>
+      <div class="sticker-sm flex flex-col gap-4 bg-surface p-5 sm:flex-row sm:items-start">
+        <div class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-ink bg-white">
+          {item.logo ? (
+            <Image
+              src={item.logo}
+              alt={`Logo ${item.org}`}
+              fit="contain"
+              class="h-full w-full object-contain p-1"
+            />
+          ) : (
+            <span
+              class:list={[
+                'grid h-full w-full place-items-center font-display text-xl font-extrabold text-on-pastel',
+                item.kind === 'work' ? 'bg-pink' : 'bg-lilac',
+              ]}
+              aria-hidden="true"
+            >
+              {initials(item.org)}
+            </span>
+          )}
+        </div>
+        <div class="min-w-0">
+          <p class="font-mono text-xs font-bold text-accent">
+            {item.period} · {item.location}
+          </p>
+          <h3 class="mt-1 text-xl">{item.title[lang]}</h3>
+          <p class="font-semibold">{item.org}</p>
+          <p class="mt-2 text-muted">{item.description[lang]}</p>
+        </div>
       </div>
     </li>
   ))}

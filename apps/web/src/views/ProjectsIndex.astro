@@ -11,7 +11,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const projects = await getProjects(lang);
-const categories = (['web', 'game', 'vr', 'tool'] as const).filter((c) =>
+const categories = (['web', 'application', 'game', 'vr', 'tool'] as const).filter((c) =>
   projects.some((p) => p.data.category.includes(c)),
 );
 ---

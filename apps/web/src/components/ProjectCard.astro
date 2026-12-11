@@ -10,7 +10,13 @@ interface Props {
 const { project, headingLevel: H = 'h3' } = Astro.props;
 const { data, lang, slug } = project;
 const t = useTranslations(lang);
-const tones = { web: 'bg-pink', game: 'bg-lilac', vr: 'bg-peach', tool: 'bg-surface' } as const;
+const tones = {
+  web: 'bg-pink',
+  game: 'bg-lilac',
+  vr: 'bg-peach',
+  tool: 'bg-surface',
+  application: 'bg-pink',
+} as const;
 const mainCat = data.category[0];
 ---
 
@@ -22,7 +28,7 @@ const mainCat = data.category[0];
     data-umami-event-slug={slug}
     data-umami-event-category={mainCat}
   >
-    <div class:list={['relative aspect-[16/10] border-b-3 border-ink', tones[mainCat]]}>
+    <div class:list={['relative aspect-16/10 border-b-3 border-ink', tones[mainCat]]}>
       {data.cover ? (
         <Image
           src={data.cover}
@@ -43,6 +49,11 @@ const mainCat = data.category[0];
           <li class="chip border-on-pastel bg-surface text-ink dark:bg-bg">{t(`cat.${c}`)}</li>
         ))}
       </ul>
+      {data.ongoing && (
+        <span class="sticker-sm absolute right-3 bottom-3 rotate-2 bg-peach px-2.5 py-0.5 font-mono text-xs font-bold text-on-pastel">
+          🚧 {t('project.ongoing')}
+        </span>
+      )}
     </div>
     <div class="flex flex-1 flex-col gap-3 p-5">
       <H class="text-2xl">{data.title}</H>

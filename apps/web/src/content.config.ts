@@ -12,7 +12,9 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       summary: z.string().max(220),
-      category: z.array(z.enum(['web', 'game', 'vr', 'tool'])).min(1),
+      category: z.array(z.enum(['web', 'application', 'game', 'vr', 'tool'])).min(1),
+      /** Still being built: shows a "🚧 In development" badge (not a category/filter). */
+      ongoing: z.boolean().default(false),
       stack: z.array(z.string()).min(1),
       role: z.string(),
       date: z.coerce.date(),
