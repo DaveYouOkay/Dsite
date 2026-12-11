@@ -12,3 +12,4 @@ coverage/
 .image.env
 .previous-tag
 infra/portfolio/backups/
+dns-zone.txt

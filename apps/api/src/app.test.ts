@@ -62,6 +62,13 @@ describe('api', () => {
     expect((await post(valid, '5.6.7.8')).status).toBe(200);
   });
 
+  it('rejects oversized bodies without sending', async () => {
+    const { post, send } = setup();
+    const res = await post({ ...valid, message: 'x'.repeat(40_000) });
+    expect(res.status).toBe(413);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('returns 502 when delivery fails', async () => {
     const app = createApp({
       mailer: { send: () => Promise.reject(new Error('smtp down')) },

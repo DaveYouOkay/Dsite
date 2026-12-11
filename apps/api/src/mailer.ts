@@ -20,8 +20,8 @@ export function mailerConfigFromEnv(env: NodeJS.ProcessEnv = process.env): Maile
     port: Number(env.SMTP_PORT ?? 465),
     user: env.SMTP_USER,
     pass: env.SMTP_PASS,
-    from: env.SMTP_FROM ?? env.SMTP_USER,
-    to: env.CONTACT_TO ?? env.SMTP_USER,
+    from: env.SMTP_FROM || env.SMTP_USER,
+    to: env.CONTACT_TO || env.SMTP_USER,
   };
 }
 

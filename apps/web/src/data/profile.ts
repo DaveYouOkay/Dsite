@@ -5,7 +5,6 @@ import acensiLogo from './logo/acensi.png';
 import cnrsLogo from './logo/cnrs.png';
 import esgiLogo from './logo/esgi.png';
 
-
 type L10n = Record<Lang, string>;
 
 export const profile = {
@@ -34,12 +33,12 @@ export const profile = {
   bio: {
     fr: [
       "Je suis développeur logiciel, web full-stack et passionné de jeu vidéo. J'ai travaillé 3 ans en alternance comme développeur web : je conçois des interfaces, des API et je déploie en production.",
-      "J'ai également terminé un diplôme de Bachelor d’ingénierie en réalité virtuelle et jeu vidéo, où j'ai développé des moteurs, des systèmes de gameplays et des expériences VR.",
+      "J'ai également terminé un diplôme de Bachelor d’ingénierie en réalité virtuelle et jeu vidéo, où j'ai développé des moteurs, des systèmes de gameplay et des expériences VR.",
       'Ce double profil me permet de passer du back-end au temps réel, avec la même exigence de performance et d’expérience utilisateur.',
     ],
     en: [
       'I’m a software and web full-stack developer with a passion for games. For the past 3 years I’ve worked as an apprentice web developer: building interfaces and APIs, and shipping to production.',
-      'I’ve also obtain a Bachelor degree in virtual reality & game engineering, where I build engines, gameplay systems and VR experiences.',
+      'I’ve also earned a Bachelor’s degree in virtual reality & game engineering, where I built engines, gameplay systems and VR experiences.',
       'This dual background lets me move from back-end work to real-time 3D with the same focus on performance and user experience.',
     ],
   } satisfies Record<Lang, string[]>,

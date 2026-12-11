@@ -34,5 +34,6 @@ for svc in web api; do
   echo "  ✓ $svc healthy"
 done
 
-docker image prune -f >/dev/null
+# Remove images older than 7 days that no container uses (old commit tags pile up otherwise; rollback re-pulls).
+docker image prune -af --filter "until=168h" >/dev/null
 echo "✓ Deployed $TAG"

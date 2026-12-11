@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import type { Mailer } from './mailer.js';
 import { createRateLimiter, type RateLimiter } from './rate-limit.js';
@@ -38,7 +39,13 @@ export function createApp({
 
   app.get('/health', (c) => c.json({ status: 'ok' }));
 
-  app.post('/contact', async (c) => {
+  // A 5,000-character message fits easily; anything far larger is abuse.
+  const limitBody = bodyLimit({
+    maxSize: 32 * 1024,
+    onError: (c) => c.json({ ok: false, error: 'too_large' }, 413),
+  });
+
+  app.post('/contact', limitBody, async (c) => {
     const isJson = c.req.header('content-type')?.includes('application/json') ?? false;
     let raw: unknown;
     try {

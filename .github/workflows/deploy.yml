@@ -63,7 +63,8 @@ jobs:
           echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
       - name: Sync infra files
         run: |
-          rsync -az --delete \
+          # --inplace: Caddyfile is a single-file bind mount; a replaced file (new inode) would stay invisible to Caddy.
+          rsync -az --inplace --delete \
             --exclude '.env' --exclude '.image.env' --exclude '.previous-tag' --exclude 'backups/' \
             infra/ "deploy@${{ secrets.DEPLOY_HOST }}:/opt/dsite/infra/"
       - name: Deploy
