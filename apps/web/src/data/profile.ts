@@ -26,7 +26,7 @@ export const profile = {
   hud: { fr: 'LVL 4 · ALTERNANT', en: 'LVL 4 · APPRENTICE' } satisfies L10n,
   email: 'contact@david-bezin.fr',
   socials: [
-    { network: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/david_bzn' },
+    { network: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/david-bzn' },
     { network: 'github', label: 'GitHub', url: 'https://github.com/daveyouokay' },
     { network: 'itch', label: 'itch.io', url: 'https://daveyouokay.itch.io' },
   ],
