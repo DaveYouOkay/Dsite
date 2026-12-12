@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { isKnownStackEntry } from './data/skills';
 
 /**
  * Projects live in `src/content/projects/{fr,en}/<slug>.md(x)`.
@@ -15,7 +16,15 @@ const projects = defineCollection({
       category: z.array(z.enum(['web', 'application', 'game', 'vr', 'tool'])).min(1),
       /** Still being built: shows a "🚧 In development" badge (not a category/filter). */
       ongoing: z.boolean().default(false),
-      stack: z.array(z.string()).min(1),
+      /** Skill names (matched via src/data/skills.ts, aliases allowed) or declared topics. */
+      stack: z
+        .array(
+          z.string().refine(isKnownStackEntry, {
+            error: (issue) =>
+              `Unknown stack entry "${String(issue.input)}". Add it as an alias in src/data/skills.ts, or to its "topics" list.`,
+          }),
+        )
+        .min(1),
       role: z.string(),
       date: z.coerce.date(),
       featured: z.boolean().default(false),

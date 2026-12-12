@@ -1,28 +1,173 @@
 ---
 import { skills } from '../data/profile';
-import type { Lang } from '../i18n/ui';
+import { skillAnchor, skillLabel, type SkillId } from '../data/skills';
+import { getSkillQuests, questCount } from '../lib/skills';
+import { dateFormat, projectPath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
+  /** Id of the section heading: closing a quest panel goes back there. */
+  sectionId?: string;
 }
-const { lang } = Astro.props;
+const { lang, sectionId = 'skills' } = Astro.props;
+const t = useTranslations(lang);
 const tone = {
   pink: 'bg-pink text-on-pastel',
   lilac: 'bg-lilac text-on-pastel',
   peach: 'bg-peach text-on-pastel',
   surface: 'bg-surface text-ink',
 } as const;
+
+const quests = await getSkillQuests(lang);
+// One panel per skill that has at least one quest (a skill can sit in two groups, e.g. Rust).
+const withQuests = [...new Set(skills.flatMap((g) => g.items))].filter(
+  (id) => questCount(quests.get(id)) > 0,
+);
+const questWord = (n: number) => (n > 1 ? t('skills.quests') : t('skills.quest'));
 ---
 
-<ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-  {skills.map((g) => (
-    <li class:list={['sticker p-5', tone[g.tone], 'lg:col-span-2']}>
-      <h3 class="text-xl">{g.title[lang]}</h3>
-      <ul class="mt-4 flex flex-wrap gap-2">
-        {g.items.map((s) => (
-          <li class="chip">{s}</li>
-        ))}
-      </ul>
-    </li>
-  ))}
-</ul>
+<div data-skill-quests>
+  <p class="-mt-4 mb-6 text-muted">{t('skills.hint')}</p>
+  <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {skills.map((g) => (
+      <li class:list={['sticker p-5', tone[g.tone], 'lg:col-span-2']}>
+        <h3 class="text-xl">{g.title[lang]}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {g.items.map((id: SkillId) => {
+            const n = questCount(quests.get(id));
+            return (
+              <li>
+                {n > 0 ? (
+                  <a
+                    href={`#${skillAnchor(id)}`}
+                    class="chip quest-chip"
+                    aria-controls={skillAnchor(id)}
+                    data-skill={id}
+                    data-umami-event="skill_open"
+                    data-umami-event-skill={id}
+                  >
+                    {skillLabel(id)}
+                    <span class="ml-1.5 opacity-70" aria-hidden="true">
+                      ×{n}
+                    </span>
+                    <span class="sr-only">
+                      , {n} {questWord(n)}
+                    </span>
+                  </a>
+                ) : (
+                  <span class="chip">{skillLabel(id)}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </li>
+    ))}
+  </ul>
+
+  {withQuests.map((id) => {
+    const q = quests.get(id)!;
+    const n = questCount(q);
+    const anchor = skillAnchor(id);
+    return (
+      <section
+        id={anchor}
+        class="quest-panel sticker mt-6 bg-surface p-6 sm:p-8"
+        aria-labelledby={`${anchor}-title`}
+        tabindex="-1"
+      >
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p class="kicker">{t('skills.questLog')}</p>
+            <h3 id={`${anchor}-title`} class="mt-1 text-2xl sm:text-3xl">
+              <span aria-hidden="true">⚔️ </span>
+              {skillLabel(id)}
+            </h3>
+            <p class="mt-1 font-mono text-sm text-muted">
+              {n} {questWord(n)}
+              {q.since && ` · ${t('skills.since')} ${q.since}`}
+            </p>
+          </div>
+          <a href={`#${sectionId}`} class="btn btn-secondary px-4 py-2 text-sm" data-quest-close>
+            <span aria-hidden="true">✕ </span>
+            {t('skills.close')}
+          </a>
+        </div>
+
+        <div class="mt-6 grid gap-8 md:grid-cols-2">
+          {q.projects.length > 0 && (
+            <div>
+              <p class="kicker">
+                {t('skills.projects')} · {q.projects.length}
+              </p>
+              <ul class="mt-3 space-y-2">
+                {q.projects.map((p) => (
+                  <li>
+                    <a
+                      href={projectPath(lang, p.slug)}
+                      class="group flex items-baseline justify-between gap-3 rounded-lg border-2 border-ink px-3 py-2 font-semibold hover:bg-pink hover:text-on-pastel"
+                    >
+                      <span>
+                        {p.data.title}
+                        {p.data.ongoing && <span aria-hidden="true"> 🚧</span>}
+                      </span>
+                      <span class="font-mono text-xs font-normal text-muted group-hover:text-on-pastel">
+                        {dateFormat(lang, p.data.date)} →
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {q.experiences.length > 0 && (
+            <div>
+              <p class="kicker">
+                {t('skills.experience')} · {q.experiences.length}
+              </p>
+              <ul class="mt-3 space-y-2">
+                {q.experiences.map((e) => (
+                  <li class="rounded-lg border-2 border-dashed border-ink px-3 py-2">
+                    <p class="font-semibold">{e.title[lang]}</p>
+                    <p class="font-mono text-xs text-muted">
+                      {e.org} · {e.period}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  })}
+</div>
+
+<script>
+  // Progressive enhancement: panels already open via :target without JS.
+  // Here: mark the active chip, move focus into the panel, close with Escape.
+  const root = document.querySelector<HTMLElement>('[data-skill-quests]');
+  if (root) {
+    const chips = root.querySelectorAll<HTMLAnchorElement>('a[data-skill]');
+    const sync = () => {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      chips.forEach((chip) => {
+        if (chip.getAttribute('href') === `#${hash}`) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      });
+      const panel = hash.startsWith('skill-') ? document.getElementById(hash) : null;
+      if (panel && root.contains(panel)) panel.focus({ preventScroll: true });
+    };
+    addEventListener('hashchange', sync);
+    sync();
+
+    root.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const open = root.querySelector<HTMLElement>('.quest-panel:target');
+      const close = open?.querySelector<HTMLAnchorElement>('[data-quest-close]');
+      if (!open || !close) return;
+      close.click();
+      root.querySelector<HTMLElement>(`a[href="#${open.id}"]`)?.focus({ preventScroll: true });
+    });
+  }
+</script>

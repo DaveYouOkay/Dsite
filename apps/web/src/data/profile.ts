@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import type { Lang } from '../i18n/ui';
+import type { SkillId } from './skills';
 // Local images must be imported (not referenced by path string) so Astro can resize/optimize them.
 import acensiLogo from './logo/acensi.png';
 import cnrsLogo from './logo/cnrs.png';
@@ -54,29 +55,30 @@ export const profile = {
 export type SkillGroup = {
   title: L10n;
   tone: 'pink' | 'lilac' | 'peach' | 'surface';
-  items: string[];
+  /** Skill ids from skills.ts (labels and aliases live there). */
+  items: SkillId[];
 };
 
 export const skills: SkillGroup[] = [
   {
     title: { fr: 'Front-end', en: 'Front-end' },
     tone: 'pink',
-    items: ['TypeScript', 'Nextjs', 'React', 'Astro', 'Tailwind CSS', 'HTML/CSS'],
+    items: ['typescript', 'nextjs', 'react', 'astro', 'tailwind', 'htmlcss'],
   },
   {
     title: { fr: 'Back-end', en: 'Back-end' },
     tone: 'lilac',
-    items: ['Node.js', 'Nestjs', 'Python', 'Rust', 'SQL / PostgreSQL', 'REST APIs'],
+    items: ['nodejs', 'nestjs', 'python', 'rust', 'postgresql', 'rest'],
   },
   {
     title: { fr: 'Jeu & VR', en: 'Game & VR' },
     tone: 'peach',
-    items: ['Unity', 'Unreal Engine', 'C#', 'C++', 'Rust', 'OpenXR', 'Godot'],
+    items: ['unity', 'unreal', 'csharp', 'cpp', 'rust', 'openxr', 'godot'],
   },
   {
     title: { fr: 'DevOps & outils', en: 'DevOps & tools' },
     tone: 'surface',
-    items: ['Docker', 'Git', 'CI/CD', 'Linux', 'Figma'],
+    items: ['docker', 'git', 'cicd', 'linux', 'figma'],
   },
 ];
 
@@ -89,6 +91,8 @@ export type TimelineItem = {
   location: string;
   description: L10n;
   kind: 'work' | 'school';
+  /** Skills used there: they appear in that skill's quest panel. */
+  skills?: SkillId[];
 };
 
 export const timeline: TimelineItem[] = [
@@ -102,6 +106,18 @@ export const timeline: TimelineItem[] = [
       fr: 'Microservice de gestion documentaire intégré à l’écosystème du CRM BoondManager. Authentification HMAC, sessions JWT éphémères, RBAC, base de données temporelle avec historique complet, téléchargements sécurisés en streaming, workflow de développement assisté par IA.',
       en: 'Document management microservice embedded in the BoondManager CRM ecosystem. HMAC auth, ephemeral JWT sessions, RBAC, temporal DB with full history, secure streaming downloads, AI-assisted dev workflow.',
     },
+    skills: [
+      'typescript',
+      'nodejs',
+      'nestjs',
+      'nextjs',
+      'react',
+      'postgresql',
+      'rest',
+      'docker',
+      'git',
+      'cicd',
+    ],
     kind: 'work',
   },
   {
@@ -117,6 +133,7 @@ export const timeline: TimelineItem[] = [
       fr: 'Moteurs de jeu, rendu temps réel, interaction VR, game design.',
       en: 'Game engines, real-time rendering, VR interaction, game design.',
     },
+    skills: ['unity', 'unreal', 'csharp', 'cpp', 'rust', 'openxr'],
     kind: 'school',
   },
   {
@@ -132,6 +149,7 @@ export const timeline: TimelineItem[] = [
       fr: 'Moteurs de jeu, rendu temps réel, interaction VR, game design.',
       en: 'Game engines, real-time rendering, VR interaction, game design.',
     },
+    skills: ['unity', 'csharp', 'cpp'],
     kind: 'school',
   },
   {
@@ -144,6 +162,7 @@ export const timeline: TimelineItem[] = [
       fr: 'Support informatique pour le personnel de recherche. Conception et développement d’une base de données migrant des données critiques d’Excel vers une base Access structurée, avec formulaires sur mesure.',
       en: 'IT support for research staff. Designed and built a database solution migrating critical data from Excel to a structured Access DB with custom forms.',
     },
+    skills: [],
     kind: 'work',
   },
   {
@@ -158,6 +177,7 @@ export const timeline: TimelineItem[] = [
       fr: 'Networks, C++ and Qt Application',
       en: 'Networks, C++ and Qt Application',
     },
+    skills: ['cpp', 'linux'],
     kind: 'school',
   },
   {
@@ -172,6 +192,7 @@ export const timeline: TimelineItem[] = [
       fr: 'Menuiserie, Agencement',
       en: 'Woodworking, Interior Design',
     },
+    skills: [],
     kind: 'school',
   },
 ];
