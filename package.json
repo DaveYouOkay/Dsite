@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --parallel -r dev",
+    "wasm": "bash scripts/build-wasm.sh",
     "build": "pnpm -r build",
     "check": "pnpm -r check",
     "test": "pnpm -r test",

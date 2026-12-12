@@ -1,0 +1,17 @@
+# Rust workspace for the WFC Lab (WebAssembly demo on /projets/harmonie-wfc/).
+[workspace]
+resolver = "3"
+members = ["crates/wfc-core", "crates/wfc-wasm"]
+
+[workspace.package]
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+# Small, fast wasm: the Lab's download budget is ~150 KB.
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo" # keep the target_features section wasm-bindgen reads

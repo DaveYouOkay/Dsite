@@ -1,8 +1,11 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GameEmbed from '../components/GameEmbed.astro';
+import WfcLab from '../components/WfcLab.astro';
 import type { Project } from '../lib/content';
 import { slugsIn } from '../lib/content';
 import { skillQuestHref } from '../lib/skills';
@@ -21,6 +24,10 @@ const alternates = {
   [lang]: projectPath(lang, slug),
   ...((await slugsIn('projects', other)).has(slug) ? { [other]: projectPath(other, slug) } : {}),
 };
+
+// A WebGL build lives in public/ only when it was downloaded (see deploy.yml): no button for a missing game.
+const webgl =
+  data.webgl && existsSync(join(process.cwd(), 'public', data.webgl)) ? data.webgl : undefined;
 
 const linkLabels = { github: 'GitHub', demo: 'Demo', itch: 'itch.io', video: 'Video' } as const;
 const links = Object.entries(data.links).filter(([, url]) => url) as [
@@ -58,7 +65,8 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
 
     <div class="mt-12 grid gap-10 lg:grid-cols-[1fr_20rem]">
       <div class="min-w-0 space-y-10">
-        {data.webgl && <GameEmbed lang={lang} src={data.webgl} title={data.title} slug={slug} />}
+        {data.lab === 'wfc' && <WfcLab lang={lang} />}
+        {webgl && <GameEmbed lang={lang} src={webgl} title={data.title} slug={slug} />}
         {data.cover && (
           <Image
             src={data.cover}
@@ -108,6 +116,31 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
             <dt class="kicker">{t('project.date')}</dt>
             <dd class="mt-1">{dateFormat(lang, data.date)}</dd>
           </div>
+          {data.team && (
+            <div>
+              <dt class="kicker">{t('project.team')}</dt>
+              <dd class="mt-2">
+                <ul class="space-y-1">
+                  {data.team.map((m) => (
+                    <li>
+                      {m.url ? (
+                        <a
+                          href={m.url}
+                          class="font-semibold underline hover:text-accent"
+                          rel="noopener"
+                        >
+                          {m.name}
+                        </a>
+                      ) : (
+                        <span class="font-semibold">{m.name}</span>
+                      )}
+                      {m.role && <span class="text-sm text-muted"> · {m.role}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          )}
         </dl>
         {links.length > 0 && (
           <div>

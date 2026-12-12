@@ -1,0 +1,9 @@
+[package]
+name = "wfc-core"
+version = "0.1.0"
+description = "Hex-grid Wave Function Collapse solver, ported from harmonies-wfc (v2) without Bevy"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

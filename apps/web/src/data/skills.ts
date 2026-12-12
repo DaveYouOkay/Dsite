@@ -50,6 +50,7 @@ export const topics = [
   'Bevy',
   'Blender',
   'Houdini',
+  'WebAssembly',
   'Blueprints',
   'Perforce',
   'ECS',

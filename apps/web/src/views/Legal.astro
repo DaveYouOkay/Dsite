@@ -10,7 +10,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const fr = lang === 'fr';
-// TODO: double-check this page before launch (French LCEN requires publisher + host identification).
+// French LCEN (art. 6-III): identify the publisher and the host (name, address, phone).
 ---
 
 <Base
@@ -29,7 +29,8 @@ const fr = lang === 'fr';
 
       <h2>{fr ? 'Hébergement' : 'Hosting'}</h2>
       <p>
-        OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.{' '}
+        OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. {fr ? 'Téléphone :' : 'Phone:'}{' '}
+        <a href="tel:+33972101007">+33 9 72 10 10 07</a>.{' '}
         {fr ? 'Serveur situé dans l’Union européenne.' : 'Server located in the European Union.'}
       </p>
 

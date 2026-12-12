@@ -23,6 +23,15 @@ pnpm test         # API tests
 pnpm build
 ```
 
+The WFC Lab (on the Harmonie WFC project page) runs a Rust solver compiled to WebAssembly (`crates/`). Without it the site still builds and the Lab says it's unavailable. To build it (Rust + `wasm32-unknown-unknown` target + `wasm-bindgen-cli` 0.2.130):
+
+```bash
+pnpm wasm                         # → apps/web/src/wasm/wfc/ (git-ignored)
+cargo test -p wfc-core --release  # solver tests
+```
+
+The full 3D game on the same page is built in the [harmonies-wfc fork](https://github.com/DaveYouOkay/harmonies-wfc/tree/web) and downloaded at deploy time. Without it, the page hides the Play button.
+
 To test the production images locally with Docker: `docker compose -f compose.dev.yml up --build` → http://localhost:8080.
 
 ## Edit content

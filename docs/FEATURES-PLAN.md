@@ -3,11 +3,11 @@
 Decisions taken (12 Dec 2026):
 
 - **WFC demo:** both the light "WFC Lab" and the full Bevy build.
-- **Credits:** you ask the team for their OK; all 4 contributors are credited; nothing ships before that.
+- **Credits:** the team agreed (13 Dec 2026) but doesn't want changes to their repo. All 4 contributors are credited; the needed code is copied into this repo, and the Bevy build patches a pinned commit during CI without touching theirs.
 - **Skills:** a quest panel listing projects and experiences.
 - **GitHub:** a heatmap plus curated repos (only `DaveYouOkay/Dsite` for now).
 - **Status:** a "Server HP" bar in the footer plus a styled status page.
-- **Bevy build:** attached as a GitHub Release asset.
+- **Bevy build:** built in the `DaveYouOkay/harmonies-wfc` fork and attached to its GitHub releases.
 
 Shared theme: **the site is a game world.** The hex tiles from WFC come back in the GitHub heatmap; the HUD, XP and quests carry the "LVL 4" player card further. Nothing moves unless the visitor asks: every animation is behind a button, and `prefers-reduced-motion` is respected.
 
@@ -54,11 +54,8 @@ A **"Play the full 3D version"** button sits under the Lab. It shows the downloa
 
 **How it's built**
 
-- A manual workflow, `bevy-web.yml`, takes an `ref` input (a pinned commit of harmonies-wfc) and:
-  1. checks out the repo and applies `infra/bevy-web/web.patch`: removes `bevy_dylib`, turns tracy off, adds the `getrandom` wasm backend, sets WebGL2 and binds the canvas to `#bevy`;
-  2. builds with `--profile wasm-release --target wasm32-unknown-unknown`, then runs `wasm-bindgen` and `wasm-opt -Oz`;
-  3. pre-compresses the output (`.gz`) and attaches it to a release `game-harmonies-wfc-<sha>` in this repo.
-- The web Dockerfile downloads that release into `/games/harmonies-wfc/`, and nginx serves it with `gzip_static on`. Caddy then doesn't recompress 20 MB on every request.
+- The `web` branch of the [DaveYouOkay/harmonies-wfc](https://github.com/DaveYouOkay/harmonies-wfc) fork holds the browser port, its build script and its workflow. Pushing there publishes `harmonie-wfc-web.tar.gz` as the latest release.
+- `deploy.yml` downloads that release into `apps/web/public/games/harmonie-wfc/` before building the web image. Without it, the page hides the Play button.
 - Assets that aren't ours are excluded: **no `harmonies-box.png`** (it's the Libellud board game's box art). The page says "inspired by the board game Harmonies".
 
 ### Credits (required before release)
@@ -71,7 +68,7 @@ The project page gets a "Team" block:
 
 The Lab's footer repeats the credit.
 
-**Blocked on you:** the team's OK to port and publish the code. Ideally they also add a license to the repo, such as MIT.
+**Permission:** granted by the team. Their repo stays untouched (no license added), so the page credits them and links the original.
 
 ---
 
@@ -156,13 +153,13 @@ SERVER HP ▰▰▰▰▰▰▰▰▰▱ 99.97 % · 30 j      → status
 
 ## Order of work
 
-| #   | Step                                                              | Depends on                     | Size |
-| --- | ----------------------------------------------------------------- | ------------------------------ | ---- |
-| 1   | Skill registry + quest panel                                      | none                           | S    |
-| 2   | Server HP: Caddy route, footer HUD, status page                   | Kuma status page (you)         | M    |
-| 3   | GitHub: fetch + snapshot + hex heatmap + repo card, daily rebuild | token, Dsite public (you)      | M    |
-| 4   | `wfc-core` + tests, `wfc-wasm`, WFC Lab UI, Rust in CI/Docker     | none to build; team OK to ship | L    |
-| 5   | Bevy web patch + release workflow + "full 3D" button              | step 4, team OK                | L    |
+| #    | Step                                                              | Depends on                | Size |
+| ---- | ----------------------------------------------------------------- | ------------------------- | ---- |
+| 1    | Skill registry + quest panel                                      | none                      | S    |
+| 2    | Server HP: Caddy route, footer HUD, status page                   | Kuma status page (you)    | M    |
+| 3    | GitHub: fetch + snapshot + hex heatmap + repo card, daily rebuild | token, Dsite public (you) | M    |
+| 4 ✅ | `wfc-core` + tests, `wfc-wasm`, WFC Lab UI, Rust in CI/Docker     | none                      | L    |
+| 5    | Bevy web patch + release workflow + "full 3D" button              | step 4                    | L    |
 
 Each step is one commit, verified locally with `pnpm check`, `pnpm test`, `cargo test` and a headless-browser check in light/dark at phone/desktop widths. Each is deployed separately.
 
@@ -170,8 +167,9 @@ Each step is one commit, verified locally with `pnpm check`, `pnpm test`, `cargo
 
 ## Your to-do list
 
-- [ ] Ask MrSebi06, triuyen and Onsraa for permission (and ideally a license on the repo).
-- [ ] Kuma: create the public status page `portfolio` with the site, API and stats monitors.
-- [ ] GitHub: enable private contributions on your profile, and create the stats token (steps will follow).
-- [ ] Decide when to make `Dsite` public (after my secret scan).
+- [x] Team permission (granted; their repo stays untouched).
+- [x] Kuma: public status page `portfolio` with the site, API and stats monitors.
+- [x] GitHub: private contributions enabled on your profile.
+- [ ] GitHub: create the stats token (steps will follow).
+- [ ] Making `Dsite` public: waiting for your instructions (secret scan first).
 - [ ] Write one sentence on what _you_ built in harmonies-wfc, for the credits.

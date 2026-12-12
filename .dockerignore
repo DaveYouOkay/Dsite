@@ -10,3 +10,5 @@ docs
 *.md
 !apps/**/*.md
 !apps/**/*.mdx
+target
+apps/web/src/wasm

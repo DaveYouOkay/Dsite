@@ -40,6 +40,12 @@ const projects = defineCollection({
           video: z.url().optional(),
         })
         .default({}),
+      /** Interactive demo shown at the top of the page. */
+      lab: z.enum(['wfc']).optional(),
+      /** Team members, credited on the page (a school or group project). */
+      team: z
+        .array(z.object({ name: z.string(), url: z.url().optional(), role: z.string().optional() }))
+        .optional(),
       /** Path to a WebGL build in /public, e.g. /games/my-game/index.html */
       webgl: z.string().startsWith('/games/').optional(),
       draft: z.boolean().default(false),

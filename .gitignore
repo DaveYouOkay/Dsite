@@ -13,3 +13,10 @@ coverage/
 .previous-tag
 infra/portfolio/backups/
 dns-zone.txt
+
+# Rust / WebAssembly (built by scripts/build-wasm.sh)
+target/
+apps/web/src/wasm/
+
+# Downloaded from the harmonies-wfc fork's releases (deploy.yml)
+apps/web/public/games/harmonie-wfc/

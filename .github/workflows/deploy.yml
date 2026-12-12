@@ -27,6 +27,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Lowercase image owner
         run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      # Full 3D game, built in the DaveYouOkay/harmonies-wfc fork (branch "web").
+      # Optional: without it the project page hides its Play button.
+      - name: Fetch the latest game build
+        if: matrix.app == 'web'
+        run: |
+          URL=https://github.com/DaveYouOkay/harmonies-wfc/releases/latest/download/harmonie-wfc-web.tar.gz
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/game.tar.gz" "$URL"; then
+            mkdir -p apps/web/public/games
+            tar -xzf "$RUNNER_TEMP/game.tar.gz" -C apps/web/public/games
+          else
+            echo "::warning::Could not download the game build: the Play button will be hidden."
+          fi
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:

@@ -1,0 +1,482 @@
+---
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const text = {
+  fr: {
+    kicker: 'WFC Lab · WebAssembly',
+    title: 'Génère ton île',
+    intro:
+      'Le solveur Wave Function Collapse du projet, porté en Rust → WebAssembly, tourne dans ton navigateur. Chaque graine donne toujours la même île : partage-la.',
+    start: '▶ Générer une île',
+    generate: '🎲 Nouvelle île',
+    regenerate: 'Regénérer',
+    step: '⏭ Une étape',
+    watch: '▶ Regarder',
+    pause: '⏸ Pause',
+    seed: 'Graine',
+    size: 'Rayon',
+    height: 'Hauteur',
+    weights: 'Poids des tuiles',
+    groups: { river: 'Rivière', field: 'Champ', forest: 'Forêt', city: 'Ville', rock: 'Roche' },
+    view: 'Vue',
+    views: { world: 'Monde', entropy: 'Entropie', propagation: 'Propagation' },
+    viewHelp:
+      'Entropie : plus une case est chaude, moins il lui reste d’options. Propagation : cases modifiées par la dernière étape.',
+    postcard: '📸 Carte postale',
+    share: '🔗 Copier le lien',
+    copied: 'Lien copié !',
+    cells: 'cellules',
+    steps: 'étapes',
+    repairs: 'réparations',
+    solved: 'résolue en',
+    working: 'en cours…',
+    done: 'terminée',
+    island: 'Île',
+    unavailable: 'Le module WebAssembly n’est pas disponible dans cette version du site.',
+    failed: 'Contradiction : nouvelle tentative avec la graine',
+    credits:
+      'Algorithme de l’équipe harmonies-wfc (MrSebi06, triuyen, Onsraa, DaveYouOkay), inspiré du jeu de société Harmonies. Port WebAssembly et rendu : David Bezin.',
+  },
+  en: {
+    kicker: 'WFC Lab · WebAssembly',
+    title: 'Generate an island',
+    intro:
+      'The project’s Wave Function Collapse solver, ported from Rust to WebAssembly, runs in your browser. A seed always gives the same island: share it.',
+    start: '▶ Generate an island',
+    generate: '🎲 New island',
+    regenerate: 'Regenerate',
+    step: '⏭ One step',
+    watch: '▶ Watch',
+    pause: '⏸ Pause',
+    seed: 'Seed',
+    size: 'Radius',
+    height: 'Height',
+    weights: 'Tile weights',
+    groups: { river: 'River', field: 'Field', forest: 'Forest', city: 'City', rock: 'Rock' },
+    view: 'View',
+    views: { world: 'World', entropy: 'Entropy', propagation: 'Propagation' },
+    viewHelp:
+      'Entropy: the warmer a cell, the fewer options it has left. Propagation: cells changed by the last step.',
+    postcard: '📸 Postcard',
+    share: '🔗 Copy link',
+    copied: 'Link copied!',
+    cells: 'cells',
+    steps: 'steps',
+    repairs: 'repairs',
+    solved: 'solved in',
+    working: 'working…',
+    done: 'done',
+    island: 'Island',
+    unavailable: 'The WebAssembly module isn’t available in this build of the site.',
+    failed: 'Contradiction: retrying with seed',
+    credits:
+      'Algorithm by the harmonies-wfc team (MrSebi06, triuyen, Onsraa, DaveYouOkay), inspired by the board game Harmonies. WebAssembly port and rendering: David Bezin.',
+  },
+}[lang];
+const groups = ['river', 'field', 'forest', 'city', 'rock'] as const;
+const views = ['world', 'entropy', 'propagation'] as const;
+const control =
+  'w-full rounded-lg border-2 border-ink bg-surface px-2 py-1 font-mono text-sm text-ink';
+---
+
+<section
+  class="sticker overflow-hidden bg-surface"
+  aria-labelledby="wfc-lab-title"
+  data-wfc-lab
+  data-text={JSON.stringify(text)}
+>
+  <div class="border-b-3 border-ink bg-lilac p-5 text-on-pastel sm:p-6">
+    <p class="font-mono text-xs font-bold tracking-widest uppercase">{text.kicker}</p>
+    <h2 id="wfc-lab-title" class="mt-1 text-3xl">
+      {text.title}
+    </h2>
+    <p class="mt-2 max-w-2xl">{text.intro}</p>
+  </div>
+
+  <div class="relative aspect-4/3 border-b-3 border-ink bg-[#efe9ff] dark:bg-[#2b2047]">
+    <canvas
+      class="absolute inset-0 h-full w-full"
+      role="img"
+      aria-label={text.title}
+      data-canvas
+    ></canvas>
+    <div class="absolute inset-0 grid place-items-center p-6 text-center" data-cover>
+      <div>
+        <button
+          type="button"
+          class="btn btn-primary text-lg"
+          data-start
+          data-umami-event="wfc_start"
+        >
+          {text.start}
+        </button>
+        <p class="mt-3 font-mono text-xs text-muted">~20 KB · Rust → WebAssembly</p>
+      </div>
+    </div>
+  </div>
+  <p
+    class="border-b-3 border-ink bg-surface px-5 py-2 font-mono text-xs text-ink sm:px-6"
+    hidden
+    data-hud
+  ></p>
+
+  <form class="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_1fr]" data-controls inert>
+    <div class="space-y-4">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary px-4 py-2 text-sm" data-generate>
+          {text.generate}
+        </button>
+        <button type="button" class="btn btn-secondary px-4 py-2 text-sm" data-regenerate>
+          {text.regenerate}
+        </button>
+        <button type="button" class="btn btn-secondary px-4 py-2 text-sm" data-step>
+          {text.step}
+        </button>
+        <button type="button" class="btn btn-secondary px-4 py-2 text-sm" data-watch>
+          {text.watch}
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <label class="text-sm font-semibold">
+          {text.seed}
+          <input
+            class={control}
+            type="number"
+            name="seed"
+            min="0"
+            max="4294967295"
+            value="4242"
+            inputmode="numeric"
+          />
+        </label>
+        <label class="text-sm font-semibold">
+          {text.size} <output name="radiusOut">7</output>
+          <input
+            class="w-full accent-[var(--accent)]"
+            type="range"
+            name="radius"
+            min="3"
+            max="12"
+            value="7"
+          />
+        </label>
+        <label class="text-sm font-semibold">
+          {text.height} <output name="heightOut">4</output>
+          <input
+            class="w-full accent-[var(--accent)]"
+            type="range"
+            name="height"
+            min="2"
+            max="5"
+            value="4"
+          />
+        </label>
+      </div>
+
+      <fieldset>
+        <legend class="kicker">{text.view}</legend>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {views.map((v, i) => (
+            <label class="chip cursor-pointer has-[:checked]:bg-ink has-[:checked]:text-bg">
+              <input class="sr-only" type="radio" name="view" value={v} checked={i === 0} />
+              {text.views[v]}
+            </label>
+          ))}
+        </div>
+        <p class="mt-2 text-xs text-muted">{text.viewHelp}</p>
+      </fieldset>
+    </div>
+
+    <div class="space-y-4">
+      <fieldset>
+        <legend class="kicker">{text.weights}</legend>
+        <div class="mt-2 space-y-2">
+          {groups.map((g) => (
+            <label class="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-3 text-sm">
+              <span class="font-semibold">{text.groups[g]}</span>
+              <input
+                class="accent-[var(--accent)]"
+                type="range"
+                name={`w-${g}`}
+                min="0"
+                max="4"
+                step="0.5"
+                value="1"
+              />
+              <output class="text-right font-mono" name={`o-${g}`}>
+                1
+              </output>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-ghost px-4 py-2 text-sm" data-postcard>
+          {text.postcard}
+        </button>
+        <button type="button" class="btn btn-ghost px-4 py-2 text-sm" data-share>
+          {text.share}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <p class="sr-only" role="status" aria-live="polite" data-summary></p>
+  <p class="border-t-3 border-ink px-5 py-3 text-xs text-muted sm:px-6">{text.credits}</p>
+</section>
+
+<script>
+  import {
+    draw,
+    loadWfc,
+    mix,
+    weightsFrom,
+    type Frame,
+    type Group,
+    type View,
+    type WasmWorld,
+  } from '../lib/wfc-lab';
+
+  type Text = Record<string, string> & {
+    groups: Record<Group, string>;
+    views: Record<View, string>;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-wfc-lab]');
+  if (root) {
+    const t = JSON.parse(root.dataset.text!) as Text;
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const canvas = $<HTMLCanvasElement>('[data-canvas]');
+    const ctx = canvas.getContext('2d')!;
+    const form = $<HTMLFormElement>('[data-controls]');
+    const hud = $('[data-hud]');
+    const summary = $('[data-summary]');
+    const watchBtn = $<HTMLButtonElement>('[data-watch]');
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const groupNames = Object.keys(t.groups) as Group[];
+
+    let world: WasmWorld | undefined;
+    let frame: Frame | undefined;
+    let playing = 0;
+    let solveMs: number | null = null;
+    let seedUsed = 0;
+    let api: Awaited<ReturnType<typeof loadWfc>> = null;
+
+    const settings = () => ({
+      seed: Math.max(0, Math.min(4294967295, Math.floor(Number(field('seed').value) || 0))),
+      radius: Number(field('radius').value),
+      height: Number(field('height').value),
+      weights: Object.fromEntries(
+        groupNames.map((g) => [g, Number(field(`w-${g}`).value)]),
+      ) as Record<Group, number>,
+      view: (new FormData(form).get('view') ?? 'world') as View,
+    });
+
+    // Sharp drawing at any size / pixel density.
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      canvas.width = Math.round(r.width * devicePixelRatio);
+      canvas.height = Math.round(r.height * devicePixelRatio);
+      render();
+    };
+    function render() {
+      if (frame) draw(ctx, canvas.width, canvas.height, frame, settings().view);
+    }
+    function snapshot() {
+      if (!world) return;
+      frame = {
+        coords: frame?.coords ?? world.coords(),
+        tiles: world.tiles(),
+        entropy: world.entropy(),
+        touched: world.touched(),
+        last: world.last,
+      };
+      render();
+      const fmt = (n: number) => n.toLocaleString(document.documentElement.lang);
+      hud.textContent = [
+        `${t.island} #${seedUsed}`,
+        `${fmt(world.length)} ${t.cells}`,
+        `${fmt(world.steps)} ${t.steps}`,
+        `${fmt(world.repairs)} ${t.repairs}`,
+        solveMs === null
+          ? t.working
+          : solveMs < 0
+            ? t.done
+            : `${t.solved} ${solveMs.toFixed(1)} ms`,
+      ].join(' · ');
+      hud.hidden = false;
+      if (solveMs !== null) {
+        const { counts, solid } = mix(frame.tiles);
+        summary.textContent = `${t.island} ${seedUsed}: ${groupNames
+          .map(
+            (g) =>
+              `${Math.round((100 * counts[g]) / Math.max(1, solid))} % ${t.groups[g].toLowerCase()}`,
+          )
+          .join(', ')}.`;
+      }
+    }
+
+    function fresh(seedOffset = 0) {
+      const s = settings();
+      world?.free();
+      seedUsed = (s.seed + seedOffset) >>> 0;
+      world = new api!.World(s.radius, s.height, seedUsed, weightsFrom(s.weights));
+      frame = undefined;
+      solveMs = null;
+      const url = new URL(location.href);
+      url.searchParams.set('seed', String(s.seed));
+      url.searchParams.set('r', String(s.radius));
+      url.searchParams.set('h', String(s.height));
+      history.replaceState(null, '', url);
+    }
+
+    function solve() {
+      stop();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        fresh(attempt);
+        const t0 = performance.now();
+        const result = world!.run();
+        solveMs = performance.now() - t0;
+        if (result !== 2) break;
+        console.info(`${t.failed} ${seedUsed + 1}`);
+      }
+      snapshot();
+    }
+
+    function stepOnce() {
+      if (!world || solveMs !== null) fresh();
+      const result = world!.step();
+      if (result !== 0) solveMs = solveMs ?? -1; // finished step by step: not timed
+      snapshot();
+      return result;
+    }
+
+    function stop() {
+      cancelAnimationFrame(playing);
+      playing = 0;
+      watchBtn.textContent = t.watch;
+    }
+    function watch() {
+      if (playing) return stop();
+      if (!world || solveMs !== null) fresh();
+      watchBtn.textContent = t.pause;
+      const perFrame = Math.max(1, Math.round(world!.length / 240)); // ~4 s for any size
+      const tick = () => {
+        for (let k = 0; k < perFrame; k++) {
+          if (world!.step() !== 0) {
+            solveMs = solveMs ?? -1; // finished step by step: not timed
+            snapshot();
+            return stop();
+          }
+        }
+        snapshot();
+        playing = requestAnimationFrame(tick);
+      };
+      playing = requestAnimationFrame(tick);
+    }
+
+    async function start() {
+      api = await loadWfc();
+      if (!api) {
+        $('[data-cover]').innerHTML = `<p class="max-w-sm font-semibold">${t.unavailable}</p>`;
+        return;
+      }
+      $('[data-cover]').remove();
+      form.inert = false;
+      new ResizeObserver(resize).observe(canvas);
+      solve();
+    }
+
+    // Wiring
+    $('[data-start]').addEventListener('click', () => void start(), { once: true });
+    $('[data-generate]').addEventListener('click', () => {
+      field('seed').value = String(Math.floor(Math.random() * 1_000_000));
+      solve();
+    });
+    $('[data-regenerate]').addEventListener('click', solve);
+    $('[data-step]').addEventListener('click', () => {
+      stop();
+      stepOnce();
+    });
+    watchBtn.addEventListener('click', watch);
+    form.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.name === 'radius' || el.name === 'height')
+        (form.elements.namedItem(`${el.name}Out`) as HTMLOutputElement).value = el.value;
+      if (el.name.startsWith('w-'))
+        (form.elements.namedItem(`o-${el.name.slice(2)}`) as HTMLOutputElement).value = el.value;
+      if (el.name === 'view') render();
+    });
+    // Size, weights and seed apply on release, so dragging stays smooth.
+    form.addEventListener('change', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.name !== 'view') solve();
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    $('[data-postcard]').addEventListener('click', () => {
+      if (!frame) return;
+      const card = document.createElement('canvas');
+      card.width = 1600;
+      card.height = 1200;
+      const c = card.getContext('2d')!;
+      c.fillStyle = '#efe9ff';
+      c.fillRect(0, 0, card.width, card.height);
+      draw(c, card.width, card.height - 120, frame, 'world');
+      c.fillStyle = '#2a1240';
+      c.font = 'bold 44px ui-sans-serif, system-ui, sans-serif';
+      c.fillText(`${t.island} #${seedUsed}`, 60, card.height - 60);
+      c.font = '28px ui-monospace, monospace';
+      c.textAlign = 'right';
+      c.fillText('WFC Lab · david-bezin.fr', card.width - 60, card.height - 60);
+      card.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ile-${seedUsed}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+    });
+    $('[data-share]').addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        const label = btn.textContent;
+        btn.textContent = t.copied;
+        setTimeout(() => (btn.textContent = label), 1500);
+      } catch {
+        prompt('URL', location.href);
+      }
+    });
+
+    // A shared link (?seed=…) opens straight on that island.
+    const params = new URLSearchParams(location.search);
+    if (params.has('seed')) {
+      field('seed').value = params.get('seed')!;
+      for (const k of ['r', 'h'] as const) {
+        const v = params.get(k);
+        const name = k === 'r' ? 'radius' : 'height';
+        if (v) {
+          field(name).value = v;
+          (form.elements.namedItem(`${name}Out`) as HTMLOutputElement).value = field(name).value;
+        }
+      }
+      void start();
+    } else {
+      // Warm the (tiny) module when the Lab comes into view; nothing runs before the click.
+      new IntersectionObserver((entries, obs) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          void loadWfc();
+          obs.disconnect();
+        }
+      }).observe(root);
+    }
+  }
+</script>
