@@ -163,6 +163,74 @@
     border-radius: 999px;
   }
 
+  /* Server HP: a row of cells, filled by uptime, coloured by band. */
+  .hp-bar {
+    display: inline-flex;
+    gap: 2px;
+    --hp: var(--muted);
+  }
+  .hp-bar[hidden] {
+    display: none;
+  }
+  .hp-bar[data-level='good'] {
+    --hp: #3fbf7f;
+  }
+  .hp-bar[data-level='warn'] {
+    --hp: #f2a65a;
+  }
+  .hp-bar[data-level='bad'] {
+    --hp: #e5484d;
+  }
+  .hp-bar > i {
+    width: 0.55rem;
+    height: 0.8rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+  }
+  .hp-bar > i[data-on] {
+    background: var(--hp);
+  }
+  .hp-bar.hp-bar-lg {
+    gap: 4px;
+  }
+  .hp-bar.hp-bar-lg > i {
+    width: 1.1rem;
+    height: 1.6rem;
+    border-width: 2.5px;
+    border-radius: 4px;
+  }
+
+  /* Status page: one bar per Kuma check */
+  .beat-strip {
+    display: flex;
+    gap: 2px;
+    height: 2rem;
+    align-items: stretch;
+  }
+  .beat-strip > i {
+    flex: 1;
+    min-width: 2px;
+    border-radius: 2px;
+    background: var(--muted);
+    opacity: 0.35;
+  }
+  .beat-strip > i[data-s='up'] {
+    background: #3fbf7f;
+    opacity: 1;
+  }
+  .beat-strip > i[data-s='down'] {
+    background: #e5484d;
+    opacity: 1;
+  }
+  .beat-strip > i[data-s='pending'] {
+    background: #f2a65a;
+    opacity: 1;
+  }
+  .beat-strip > i[data-s='maintenance'] {
+    background: var(--accent-2);
+    opacity: 1;
+  }
+
   /* Skill quests: panels open via :target (works without JS). */
   .quest-panel {
     display: none;

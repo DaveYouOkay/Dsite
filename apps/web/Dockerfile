@@ -13,8 +13,13 @@ COPY apps/web apps/web
 
 ARG SITE_URL=https://david-bezin.fr
 ARG PUBLIC_UMAMI_WEBSITE_ID=
+# Shown on the status page ("live version: commit abc1234").
+ARG GIT_SHA=
+ARG SOURCE_URL=
 ENV SITE_URL=$SITE_URL \
     PUBLIC_UMAMI_WEBSITE_ID=$PUBLIC_UMAMI_WEBSITE_ID \
+    GIT_SHA=$GIT_SHA \
+    SOURCE_URL=$SOURCE_URL \
     ASTRO_TELEMETRY_DISABLED=1
 RUN pnpm --filter @dsite/web build
 

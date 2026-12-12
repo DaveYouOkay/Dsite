@@ -34,6 +34,9 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
       CONTACT_TO: ${CONTACT_TO:-}
+      # Server HP: Kuma's public status-page data, read over the internal network.
+      KUMA_URL: http://portfolio-kuma:3001
+      KUMA_STATUS_SLUG: ${KUMA_STATUS_SLUG:-portfolio}
     networks:
       proxy: { aliases: [portfolio-api] }
 

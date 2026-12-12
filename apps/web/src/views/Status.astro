@@ -1,0 +1,201 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import { alternatesFor, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Build info, injected by CI (deploy.yml passes the commit SHA as a Docker build arg).
+const sha = process.env.GIT_SHA?.trim() || '';
+const sourceUrl = process.env.SOURCE_URL?.trim() || '';
+const builtAt = new Date();
+const builtOn = builtAt.toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const stateLabels = {
+  up: t('status.up'),
+  down: t('status.down'),
+  pending: t('status.pending'),
+  maintenance: t('status.maintenance'),
+  unknown: t('status.unknown'),
+};
+---
+
+<Base
+  lang={lang}
+  title={t('status.title')}
+  description={t('status.intro')}
+  alternates={alternatesFor('status')}
+  noindex
+>
+  <section
+    class="container-page pt-8"
+    data-status-page
+    data-labels={JSON.stringify(stateLabels)}
+    data-all-up={t('status.allUp')}
+    data-some-issue={t('status.someIssue')}
+    data-updated={t('status.updated')}
+    data-unavailable={t('status.unavailable')}
+  >
+    <SectionTitle as="h1">{t('status.title')}</SectionTitle>
+    <p class="-mt-4 max-w-2xl text-lg text-muted">{t('status.intro')}</p>
+
+    <!-- Overall HP -->
+    <div class="sticker mt-10 flex flex-col gap-5 bg-lilac p-6 text-on-pastel sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <div>
+        <p class="font-mono text-xs font-bold tracking-widest">
+          SERVER HP · 30 {lang === 'fr' ? 'j' : 'd'}
+        </p>
+        <p class="mt-2 font-display text-5xl font-extrabold sm:text-6xl" data-overall-pct>
+          –
+        </p>
+        <p class="mt-2 font-semibold" role="status" aria-live="polite" data-overall-text>
+          {t('status.loading')}
+        </p>
+      </div>
+      <span class="hp-bar hp-bar-lg" aria-hidden="true" hidden data-hp-bar>
+        {Array.from({ length: 10 }, () => (
+          <i />
+        ))}
+      </span>
+    </div>
+
+    <!-- One card per monitored service (filled by the script below) -->
+    <ul class="mt-8 space-y-5" data-services></ul>
+    <noscript>
+      <p class="mt-8 text-muted">{t('status.unavailable')}</p>
+    </noscript>
+
+    <template data-service-template>
+      <li class="sticker bg-surface p-5 sm:p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 class="flex items-center gap-3 text-2xl">
+            <span class="status-dot" data-dot></span>
+            <span data-name></span>
+          </h2>
+          <p class="font-mono text-sm font-bold" data-state></p>
+        </div>
+        <dl class="mt-4 grid grid-cols-3 gap-3 font-mono text-sm">
+          <div>
+            <dt class="text-muted">{t('status.h24')}</dt>
+            <dd class="font-bold" data-u24></dd>
+          </div>
+          <div>
+            <dt class="text-muted">{t('status.days30')}</dt>
+            <dd class="font-bold" data-u30></dd>
+          </div>
+          <div>
+            <dt class="text-muted">{t('status.ping')}</dt>
+            <dd class="font-bold" data-ping></dd>
+          </div>
+        </dl>
+        <p class="kicker mt-5 mb-2">{t('status.checks')}</p>
+        <div class="beat-strip" data-beats></div>
+      </li>
+    </template>
+
+    <p class="mt-4 font-mono text-xs text-muted" data-updated-at></p>
+
+    <!-- Build info -->
+    <div class="sticker-sm mt-12 bg-peach p-6 text-on-pastel">
+      <p class="font-mono text-xs font-bold tracking-widest uppercase">{t('status.stackTitle')}</p>
+      <p class="mt-2">{t('status.stack')}</p>
+      <p class="mt-3 font-mono text-sm">
+        {t('status.deployed')}{' '}
+        {sha ? (
+          sourceUrl ? (
+            <a class="font-bold underline" href={`${sourceUrl}/commit/${sha}`} rel="noopener">
+              {sha.slice(0, 7)}
+            </a>
+          ) : (
+            <strong>{sha.slice(0, 7)}</strong>
+          )
+        ) : (
+          <strong>dev</strong>
+        )}{' '}
+        · {t('status.builtOn')} <time datetime={builtAt.toISOString()}>{builtOn}</time>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .status-dot {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--muted);
+  }
+  .status-dot[data-s='up'] {
+    background: #3fbf7f;
+  }
+  .status-dot[data-s='down'] {
+    background: #e5484d;
+  }
+  .status-dot[data-s='pending'] {
+    background: #f2a65a;
+  }
+  .status-dot[data-s='maintenance'] {
+    background: var(--accent-2);
+  }
+</style>
+
+<script>
+  import { formatPct, loadStatus, paintHpBar, parseKumaTime } from '../lib/status-client';
+
+  const root = document.querySelector<HTMLElement>('[data-status-page]');
+  if (root) {
+    const lang = document.documentElement.lang;
+    const locale = lang === 'fr' ? 'fr-FR' : 'en-GB';
+    const labels = JSON.parse(root.dataset.labels ?? '{}') as Record<string, string>;
+    const $ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) =>
+      el.querySelector<T>(sel)!;
+    const time = (d: Date) => d.toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
+
+    loadStatus().then((status) => {
+      if (!status) {
+        $('[data-overall-text]').textContent = root.dataset.unavailable ?? '';
+        return;
+      }
+
+      $('[data-overall-pct]').textContent = formatPct(status.uptime30, lang);
+      $('[data-overall-text]').textContent =
+        status.state === 'up' ? root.dataset.allUp! : root.dataset.someIssue!;
+      paintHpBar($('[data-hp-bar]'), status.uptime30);
+
+      const list = $('[data-services]');
+      const tpl = $<HTMLTemplateElement>('[data-service-template]');
+      for (const s of status.services) {
+        const card = tpl.content.cloneNode(true) as DocumentFragment;
+        $('[data-name]', card).textContent = s.name;
+        $('[data-dot]', card).dataset.s = s.state;
+        $('[data-state]', card).textContent = labels[s.state] ?? s.state;
+        $('[data-u24]', card).textContent = formatPct(s.uptime24, lang);
+        $('[data-u30]', card).textContent = formatPct(s.uptime30, lang);
+        $('[data-ping]', card).textContent = s.ping === null ? '–' : `${s.ping} ms`;
+        const strip = $('[data-beats]', card);
+        strip.setAttribute(
+          'aria-label',
+          `${s.beats.filter((b) => b.s === 'up').length}/${s.beats.length} ${labels.up}`,
+        );
+        for (const b of s.beats) {
+          const bar = document.createElement('i');
+          bar.dataset.s = b.s;
+          bar.title = `${time(parseKumaTime(b.t))} · ${labels[b.s] ?? b.s}${b.p === null ? '' : ` · ${b.p} ms`}`;
+          strip.append(bar);
+        }
+        list.append(card);
+      }
+      $('[data-updated-at]').textContent =
+        `${root.dataset.updated} ${time(new Date(status.updatedAt))}`;
+    });
+  }
+</script>

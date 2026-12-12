@@ -44,6 +44,8 @@ jobs:
           build-args: |
             SITE_URL=${{ vars.SITE_URL || 'https://david-bezin.fr' }}
             PUBLIC_UMAMI_WEBSITE_ID=${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
+            GIT_SHA=${{ github.sha }}
+            SOURCE_URL=${{ vars.SOURCE_URL }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 

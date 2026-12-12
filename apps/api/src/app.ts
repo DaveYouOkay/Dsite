@@ -3,6 +3,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import type { Mailer } from './mailer.js';
 import { createRateLimiter, type RateLimiter } from './rate-limit.js';
+import type { StatusService } from './status.js';
 
 export const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -23,6 +24,8 @@ export interface AppDeps {
   now?: () => number;
   /** Submissions faster than this after page load are treated as bots. */
   minFillMs?: number;
+  /** Uptime Kuma reader for /api/status (absent: endpoint answers 503). */
+  status?: StatusService;
 }
 
 /** Client IP as seen by Caddy (first hop of X-Forwarded-For). */
@@ -34,10 +37,23 @@ export function createApp({
   limiter = createRateLimiter({ limit: 5, windowMs: 15 * 60_000 }),
   now = Date.now,
   minFillMs = 3000,
+  status,
 }: AppDeps) {
   const app = new Hono().basePath('/api');
 
   app.get('/health', (c) => c.json({ status: 'ok' }));
+
+  // Server HP: public, cacheable, never exposes Kuma itself.
+  app.get('/status', async (c) => {
+    c.header('Cache-Control', 'public, max-age=60');
+    if (!status) return c.json({ ok: false, error: 'not_configured' }, 503);
+    try {
+      return c.json(await status.get());
+    } catch (err) {
+      console.error('[status] Kuma unreachable', err);
+      return c.json({ ok: false, error: 'unavailable' }, 503);
+    }
+  });
 
   // A 5,000-character message fits easily; anything far larger is abuse.
   const limitBody = bodyLimit({

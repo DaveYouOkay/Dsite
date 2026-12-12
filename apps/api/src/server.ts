@@ -1,9 +1,16 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { createMailer, mailerConfigFromEnv } from './mailer.js';
+import { createStatusService } from './status.js';
 
 const port = Number(process.env.PORT ?? 8787);
-const app = createApp({ mailer: createMailer(mailerConfigFromEnv()) });
+const kumaUrl = process.env.KUMA_URL;
+const app = createApp({
+  mailer: createMailer(mailerConfigFromEnv()),
+  status: kumaUrl
+    ? createStatusService({ kumaUrl, slug: process.env.KUMA_STATUS_SLUG || 'portfolio' })
+    : undefined,
+});
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
   console.info(`[api] listening on :${info.port}`);
