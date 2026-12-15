@@ -1,7 +1,8 @@
 /**
  * Share images (Open Graph / Twitter cards), rendered at build time:
  * satori lays the card out as SVG (text turned into paths), sharp converts it to PNG.
- * Served at /og/<lang>.png (site card) and /og/<lang>/<slug>.png (one per project).
+ * Served at /og/<lang>.png (site card), /og/<lang>-dark.png (its dark alternative)
+ * and /og/<lang>/<slug>.png (one per project).
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -16,20 +17,47 @@ import type { Project } from './content';
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-// Light theme tokens from styles/global.css.
-const c = {
-  bg: '#fff8f0',
-  surface: '#ffffff',
-  ink: '#221338',
-  muted: '#64537a',
-  accent: '#c2187a',
-  accent2: '#6d3be0',
-  pink: '#f9c6e0',
-  lilac: '#d9ccff',
-  peach: '#ffe0cc',
-  butter: '#ffe08a',
+export type OgTheme = 'light' | 'dark';
+
+// Theme tokens from styles/global.css.
+const palettes = {
+  light: {
+    bg: '#fff8f0',
+    surface: '#ffffff',
+    ink: '#221338',
+    muted: '#64537a',
+    accent: '#c2187a',
+    accent2: '#6d3be0',
+    shadow: '#221338',
+    onPastel: '#221338',
+    pink: '#f9c6e0',
+    lilac: '#d9ccff',
+    peach: '#ffe0cc',
+    butter: '#ffe08a',
+  },
+  dark: {
+    bg: '#120c24',
+    surface: '#1d1536',
+    ink: '#f7eeff',
+    muted: '#bdb0d4',
+    accent: '#ff8fcb',
+    accent2: '#a98bff',
+    shadow: '#b9a4ff',
+    onPastel: '#1d0b2e',
+    pink: '#f5a3cf',
+    lilac: '#b9a4ff',
+    peach: '#ffc9a8',
+    butter: '#ffd765',
+  },
 };
-const tones = { web: c.pink, application: c.pink, game: c.lilac, vr: c.peach, tool: c.butter };
+type Palette = (typeof palettes)[OgTheme];
+const tonesOf = (c: Palette) => ({
+  web: c.pink,
+  application: c.pink,
+  game: c.lilac,
+  vr: c.peach,
+  tool: c.butter,
+});
 
 // satori reads woff/ttf, not woff2: these come from the static @fontsource packages.
 const fontFile = (pkg: string, file: string) =>
@@ -60,7 +88,8 @@ const h = (
   },
 });
 
-const chip = (text: string, bg: string) =>
+/** A pill; on a pastel background the text stays dark in both themes. */
+const chip = (c: Palette, text: string, bg: string) =>
   h(
     'div',
     {
@@ -68,6 +97,7 @@ const chip = (text: string, bg: string) =>
       border: `3px solid ${c.ink}`,
       borderRadius: 999,
       background: bg,
+      color: bg === c.surface ? c.ink : c.onPastel,
       fontSize: 24,
       fontWeight: 600,
     },
@@ -93,7 +123,16 @@ async function coverData(slug: string, cover: ImageMetadata | undefined) {
   return `data:image/png;base64,${png.toString('base64')}`;
 }
 
-function frame(lang: Lang, body: Node, side: Node) {
+/** The avatar (public/assets/me.svg) as a PNG data URI. */
+let avatar: Promise<string> | undefined;
+const avatarData = () =>
+  (avatar ??= sharp(join(process.cwd(), 'public/assets/me.svg'), { density: 300 })
+    .resize(640, 640)
+    .png()
+    .toBuffer()
+    .then((png) => `data:image/png;base64,${png.toString('base64')}`));
+
+function frame(c: Palette, lang: Lang, body: Node, side: Node) {
   return h(
     'div',
     // satori sizes are content-box: width/height exclude padding and borders.
@@ -114,7 +153,7 @@ function frame(lang: Lang, body: Node, side: Node) {
         border: `5px solid ${c.ink}`,
         borderRadius: 28,
         background: c.surface,
-        boxShadow: `12px 12px 0 ${c.ink}`,
+        boxShadow: `12px 12px 0 ${c.shadow}`,
         padding: 44,
         gap: 40,
       },
@@ -143,7 +182,9 @@ async function render(tree: Node) {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-export async function projectCard(project: Project) {
+export async function projectCard(project: Project, theme: OgTheme = 'light') {
+  const c = palettes[theme];
+  const tones = tonesOf(c);
   const { data, lang, slug } = project;
   const t = useTranslations(lang);
   const cover = await coverData(slug, data.cover);
@@ -155,8 +196,8 @@ export async function projectCard(project: Project) {
     h(
       'div',
       { gap: 10, flexWrap: 'wrap' },
-      ...data.category.map((cat) => chip(t(`cat.${cat}`), tones[cat])),
-      chip(t(`role.${data.role}`), c.surface),
+      ...data.category.map((cat) => chip(c, t(`cat.${cat}`), tones[cat])),
+      chip(c, t(`role.${data.role}`), c.surface),
     ),
     h(
       'div',
@@ -194,19 +235,21 @@ export async function projectCard(project: Project) {
           borderRadius: 20,
           border: `4px solid ${c.ink}`,
           background: tone,
+          color: c.onPastel,
           fontFamily: 'Display',
           fontSize: 140,
         },
         data.title.slice(0, 2),
       );
-  return render(frame(lang, body, side));
+  return render(frame(c, lang, body, side));
 }
 
-export async function siteCard(lang: Lang) {
+export async function siteCard(lang: Lang, theme: OgTheme = 'light') {
+  const c = palettes[theme];
   const body = h(
     'div',
     { flexDirection: 'column', gap: 20 },
-    h('div', { gap: 10 }, chip(profile.hud[lang], c.butter)),
+    h('div', { gap: 10 }, chip(c, profile.hud[lang], c.butter)),
     h(
       'div',
       { fontFamily: 'Display', fontSize: 84, lineHeight: 1, letterSpacing: -1 },
@@ -215,19 +258,23 @@ export async function siteCard(lang: Lang) {
     h('div', { fontSize: 30, fontWeight: 600, color: c.accent }, profile.role[lang]),
     h('div', { fontSize: 26, lineHeight: 1.35, color: c.muted }, clamp(profile.tagline[lang], 170)),
   );
+  // me.svg is already a round lilac badge: it only gets the sticker border and shadow.
   const side = h(
     'div',
+    { width: 320, alignItems: 'center', justifyContent: 'center' },
     {
-      width: 280,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: 20,
-      border: `4px solid ${c.ink}`,
-      background: c.lilac,
-      fontFamily: 'Display',
-      fontSize: 130,
+      type: 'img',
+      props: {
+        src: await avatarData(),
+        width: 300,
+        height: 300,
+        style: {
+          borderRadius: 999,
+          border: `5px solid ${c.ink}`,
+          boxShadow: `10px 10px 0 ${c.shadow}`,
+        },
+      },
     },
-    profile.initials,
   );
-  return render(frame(lang, body, side));
+  return render(frame(c, lang, body, side));
 }

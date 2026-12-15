@@ -24,7 +24,7 @@ export const profile = {
     en: 'Open to full-time roles, 2026',
   } satisfies L10n | null,
   location: { fr: 'France', en: 'France' } satisfies L10n,
-  hud: { fr: 'LVL 4 · ALTERNANT', en: 'LVL 4 · APPRENTICE' } satisfies L10n,
+  hud: { fr: 'LVL 4 · JUNIOR', en: 'LVL 4 · JUNIOR' } satisfies L10n,
   email: 'contact@david-bezin.fr',
   socials: [
     { network: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/david-bzn' },
