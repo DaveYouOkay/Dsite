@@ -54,7 +54,7 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
           <li class="chip text-accent">{t(`cat.${c}`)}</li>
         ))}
         {data.ongoing && (
-          <li class="chip border-on-pastel bg-peach text-on-pastel">🚧 {t('project.ongoing')}</li>
+          <li class="chip border-on-pastel bg-peach text-on-pastel">{t('project.ongoing')}</li>
         )}
       </ul>
       <h1 class="mt-4 text-5xl sm:text-6xl">
@@ -157,7 +157,7 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
                     data-umami-event-slug={slug}
                     data-umami-event-type={type}
                   >
-                    {linkLabels[type]} ↗
+                    {linkLabels[type]}
                   </a>
                 </li>
               ))}

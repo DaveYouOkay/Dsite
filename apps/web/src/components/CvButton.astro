@@ -5,9 +5,9 @@ interface Props {
   lang: Lang;
   /** Where the click came from, for analytics (home, about…). */
   source: string;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'poppy' | 'primary' | 'secondary' | 'ghost';
 }
-const { lang, source, variant = 'primary' } = Astro.props;
+const { lang, source, variant = 'poppy' } = Astro.props;
 const t = useTranslations(lang);
 ---
 

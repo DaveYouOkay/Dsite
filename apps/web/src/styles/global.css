@@ -1,44 +1,75 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
 @import '@fontsource-variable/jetbrains-mono';
 
 /* Theme is driven by <html data-theme="light|dark"> (set before first paint in Base.astro). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* ── Design tokens: "Pastel Bold" ──────────────────────────────────────────
-   Rule: pastels are FILLS, never text. Text on pastel uses --on-pastel. */
+/* ── Design tokens: "Night Garden" (evolved from Pastel Bold) ─────────────────
+   Rules: pastels are FILLS, never text; text on pastel uses --on-pastel.
+   One poppy per screen. The garden is flat (no outlines) and sparse; behind text only as pastel background seeds. */
 :root {
   color-scheme: light;
-  --bg: #fff6fb;
+  --bg: #fff8f0;
   --surface: #ffffff;
+  --surface-sunk: #fbeef3;
+  --night: #1b1235;
+  --night-ink: #fbf4ff;
+  --star: #ffe7a3;
   --pink: #f9c6e0;
   --lilac: #d9ccff;
   --peach: #ffe0cc;
-  --ink: #2a1240;
-  --muted: #6b5a80;
+  --mint: #c6ebd3;
+  --butter: #ffe08a;
+  --petal: #ffffff;
+  --ink: #221338;
+  --muted: #64537a;
   --accent: #c2187a;
   --accent-2: #6d3be0;
-  --on-pastel: #2a1240;
+  --poppy: #c8272f;
+  --on-poppy: #fff8f0;
+  --on-pastel: #221338;
+  --shadow-ink: var(--ink);
+  --focus: var(--accent-2);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #160e22;
-  --surface: #22163a;
+  --bg: #120c24;
+  --surface: #1d1536;
+  --surface-sunk: #261c45;
+  --night: #0a0616;
+  --night-ink: #f7eeff;
   --pink: #f5a3cf;
   --lilac: #b9a4ff;
   --peach: #ffc9a8;
+  --mint: #9edcb6;
+  --butter: #ffd765;
+  --petal: #fdf6ff;
   --ink: #f7eeff;
   --muted: #bdb0d4;
   --accent: #ff8fcb;
   --accent-2: #a98bff;
+  --poppy: #ff6259;
+  --on-poppy: #1b0a12;
   --on-pastel: #1d0b2e;
+  /* Night: stickers cast a lilac shadow, so they look moonlit instead of vanishing. */
+  --shadow-ink: var(--lilac);
+  --focus: var(--butter);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-night: var(--night);
+  --color-night-ink: var(--night-ink);
+  --color-mint: var(--mint);
+  --color-butter: var(--butter);
+  --color-poppy: var(--poppy);
+  --color-on-poppy: var(--on-poppy);
   --color-pink: var(--pink);
   --color-lilac: var(--lilac);
   --color-peach: var(--peach);
@@ -49,7 +80,8 @@
   --color-on-pastel: var(--on-pastel);
 
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', ui-serif, Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
@@ -72,7 +104,7 @@
     letter-spacing: -0.02em;
   }
   :focus-visible {
-    outline: 3px solid var(--accent-2);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -100,17 +132,17 @@
   .sticker {
     border: 3px solid var(--ink);
     border-radius: 1.25rem;
-    box-shadow: 6px 6px 0 var(--ink);
+    box-shadow: 6px 6px 0 var(--shadow-ink);
   }
   .sticker-sm {
     border: 2px solid var(--ink);
     border-radius: 0.9rem;
-    box-shadow: 4px 4px 0 var(--ink);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
   }
   a.sticker:hover,
   a.sticker:focus-visible {
     transform: translate(3px, 3px);
-    box-shadow: 3px 3px 0 var(--ink);
+    box-shadow: 3px 3px 0 var(--shadow-ink);
   }
 
   .btn {
@@ -124,13 +156,13 @@
     font-weight: 700;
     border: 3px solid var(--ink);
     border-radius: 999px;
-    box-shadow: 4px 4px 0 var(--ink);
+    box-shadow: 4px 4px 0 var(--shadow-ink);
     color: var(--on-pastel);
     cursor: pointer;
   }
   .btn:hover {
     transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 var(--ink);
+    box-shadow: 2px 2px 0 var(--shadow-ink);
   }
   .btn:active {
     transform: translate(4px, 4px);
@@ -149,6 +181,165 @@
   .btn-ghost {
     background: var(--surface);
     color: var(--ink);
+  }
+  /* The one call to action per screen. */
+  .btn-poppy {
+    background: var(--poppy);
+    color: var(--on-poppy);
+  }
+
+  /* Pastel containers: text and the focus ring switch to on-pastel (visible in both themes). */
+  .bg-pink,
+  .bg-lilac,
+  .bg-peach,
+  .bg-mint,
+  .bg-butter {
+    --focus: var(--on-pastel);
+  }
+
+  /* White daisies get a flat lilac shadow on light grounds; on night they stand alone. */
+  :root {
+    --daisy: url('/garden/daisy-light.svg');
+    --daisy-bud: url('/garden/daisy-bud-light.svg');
+    --daisy-spaced: url('/garden/daisy-spaced-light.svg');
+  }
+  [data-theme='dark'],
+  .night-band {
+    --daisy: url('/garden/daisy.svg');
+    --daisy-bud: url('/garden/daisy-bud.svg');
+    --daisy-spaced: url('/garden/daisy-spaced.svg');
+  }
+
+  /* A daisy pinned to a sticker's corner: the garden's signature (max two per screen). */
+  .pinned {
+    position: relative;
+  }
+  .pinned::after {
+    content: '';
+    position: absolute;
+    top: -20px;
+    right: -18px;
+    width: 46px;
+    height: 46px;
+    background: var(--daisy) center / contain no-repeat;
+    pointer-events: none;
+  }
+  .pinned.pin-l::after {
+    right: auto;
+    left: -18px;
+  }
+  .pinned.pin-poppy::after {
+    background-image: url('/garden/poppy.svg');
+  }
+
+  /* Night band: a dark, starry section in BOTH themes. */
+  .night-band {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--night);
+    color: var(--night-ink);
+    --focus: var(--butter);
+    background-image:
+      radial-gradient(circle at 8% 22%, var(--star) 1.4px, transparent 2px),
+      radial-gradient(circle at 23% 68%, var(--star) 1px, transparent 1.6px),
+      radial-gradient(circle at 37% 14%, var(--star) 1.2px, transparent 1.8px),
+      radial-gradient(circle at 52% 82%, var(--star) 1px, transparent 1.6px),
+      radial-gradient(circle at 64% 30%, var(--star) 1.6px, transparent 2.2px),
+      radial-gradient(circle at 78% 58%, var(--star) 1px, transparent 1.6px),
+      radial-gradient(circle at 91% 18%, var(--star) 1.2px, transparent 1.8px),
+      radial-gradient(circle at 96% 76%, var(--star) 1px, transparent 1.6px);
+    background-size: 420px 260px;
+  }
+  .night-band .kicker {
+    color: var(--butter);
+  }
+  .night-band .kicker::before {
+    background-image: url('/garden/star.svg');
+  }
+  .night-band .flourish {
+    color: var(--butter);
+  }
+  .night-band .hp-bar > i {
+    border-color: var(--night-ink);
+  }
+  .night-band .daisy-chain {
+    background-image:
+      url('/garden/daisy-spaced.svg'), linear-gradient(var(--night-ink), var(--night-ink));
+  }
+
+  /* Daisy chain divider: an ink stem with daisies spaced along it. */
+  .daisy-chain {
+    height: 30px;
+    border: 0;
+    background-image: var(--daisy-spaced), linear-gradient(var(--ink), var(--ink));
+    background-size:
+      56px 28px,
+      100% 2px;
+    background-position:
+      0 50%,
+      0 50%;
+    background-repeat:
+      space no-repeat,
+      no-repeat;
+  }
+
+  .motif {
+    display: inline-block;
+    flex: none;
+    background: center / contain no-repeat;
+  }
+
+  /* Scattered garden (Decor.astro): pastel seeds behind the content, never interactive. */
+  .garden-seed {
+    opacity: 0.75;
+    transform: rotate(var(--rot, 0deg));
+  }
+  [data-theme='dark'] .garden-seed {
+    opacity: 0.7;
+  }
+  .g-daisy {
+    background-image: var(--daisy);
+  }
+  .g-daisy-pink {
+    background-image: url('/garden/daisy-pink.svg');
+  }
+  .g-daisy-bud {
+    background-image: var(--daisy-bud);
+  }
+  .g-heart {
+    background-image: url('/garden/heart.svg');
+  }
+  .g-moon {
+    background-image: url('/garden/moon.svg');
+  }
+  .g-sprig {
+    background-image: url('/garden/sprig.svg');
+  }
+  .g-sparkle {
+    background-image: url('/garden/sparkle-lilac.svg');
+  }
+  [data-theme='dark'] .g-sparkle {
+    background-image: url('/garden/star.svg');
+    opacity: 0.8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .garden-seed.drift {
+      animation: garden-drift 11s ease-in-out var(--delay, 0s) infinite alternate;
+    }
+  }
+  @keyframes garden-drift {
+    to {
+      transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 8deg));
+    }
+  }
+
+  /* One poetic word per heading, in Fraunces italic poppy. */
+  .flourish {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--poppy);
   }
 
   .chip {
@@ -251,12 +442,24 @@
   }
 
   .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     font-family: var(--font-mono);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--accent);
+  }
+  .kicker::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background: url('/garden/sparkle-ink.svg') center / contain no-repeat;
+  }
+  [data-theme='dark'] .kicker::before {
+    background-image: url('/garden/star.svg');
   }
 
   /* Highlighter underline for big titles */
@@ -281,6 +484,7 @@
     text-underline-offset: 3px;
   }
   .link:hover {
+    color: var(--poppy);
     text-decoration-thickness: 4px;
   }
 
@@ -307,8 +511,20 @@
     text-underline-offset: 3px;
   }
   .prose ul {
-    list-style: disc;
+    list-style: none;
     padding-left: 1.4em;
+  }
+  .prose ul > li {
+    position: relative;
+  }
+  .prose ul > li::before {
+    content: '';
+    position: absolute;
+    left: -1.35em;
+    top: 0.35em;
+    width: 0.95em;
+    height: 0.95em;
+    background: var(--daisy-bud) center / contain no-repeat;
   }
   .prose ol {
     list-style: decimal;
@@ -318,9 +534,12 @@
     margin-top: 0.35em;
   }
   .prose blockquote {
-    border-left: 4px solid var(--lilac);
-    padding-left: 1em;
-    color: var(--muted);
+    padding-left: 52px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.4rem;
+    line-height: 1.35;
+    background: var(--daisy-bud) 0 4px / 36px 36px no-repeat;
   }
   .prose code {
     font-family: var(--font-mono);
@@ -330,6 +549,7 @@
     border-radius: 0.35em;
   }
   .prose pre {
+    background: var(--surface-sunk);
     border: 2px solid var(--ink);
     border-radius: 0.9rem;
     padding: 1rem;

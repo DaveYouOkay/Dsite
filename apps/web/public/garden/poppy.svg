@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<g fill="#a8222a"><circle cx="32" cy="19" r="12" transform="rotate(45 32 32)"/><circle cx="32" cy="19" r="12" transform="rotate(135 32 32)"/><circle cx="32" cy="19" r="12" transform="rotate(225 32 32)"/><circle cx="32" cy="19" r="12" transform="rotate(315 32 32)"/></g>
+<g fill="#d8333b"><circle cx="32" cy="18.5" r="12.5" transform="rotate(0 32 32)"/><circle cx="32" cy="18.5" r="12.5" transform="rotate(90 32 32)"/><circle cx="32" cy="18.5" r="12.5" transform="rotate(180 32 32)"/><circle cx="32" cy="18.5" r="12.5" transform="rotate(270 32 32)"/></g>
+<circle cx="32" cy="32" r="7.5" fill="#2a1238"/>
+<g fill="#ffe08a"><circle cx="36.6" cy="32.0" r="1.2"/><circle cx="35.3" cy="35.3" r="1.2"/><circle cx="32.0" cy="36.6" r="1.2"/><circle cx="28.7" cy="35.3" r="1.2"/><circle cx="27.4" cy="32.0" r="1.2"/><circle cx="28.7" cy="28.7" r="1.2"/><circle cx="32.0" cy="27.4" r="1.2"/><circle cx="35.3" cy="28.7" r="1.2"/></g>
+</svg>

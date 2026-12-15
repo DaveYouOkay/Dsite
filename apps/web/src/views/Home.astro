@@ -41,9 +41,9 @@ const featured = (
       </p>
       <p class="mt-4 max-w-xl text-lg text-muted">{profile.tagline[lang]}</p>
       <div class="mt-8 flex flex-wrap gap-4">
-        <CvButton lang={lang} source="home_hero" />
+        <CvButton lang={lang} source="home_hero" variant="poppy" />
         <a href={routes.projects[lang]} class="btn btn-secondary">
-          {t('cta.projects')} →
+          {t('cta.projects')}
         </a>
       </div>
     </div>
@@ -61,13 +61,17 @@ const featured = (
       </a>
     </div>
     <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-      {featured.map((p) => (
-        <li>
+      {featured.map((p, i) => (
+        <li class:list={[i === 0 && 'pinned']}>
           <ProjectCard project={p} />
         </li>
       ))}
     </ul>
   </section>
+
+  <div class="container-page py-6" aria-hidden="true">
+    <hr class="daisy-chain" />
+  </div>
 
   <!-- Skills -->
   <section class="container-page py-12" aria-labelledby="skills">
@@ -79,7 +83,7 @@ const featured = (
 
   <!-- CTA -->
   <section class="container-page py-12">
-    <div class="sticker flex flex-col gap-6 bg-peach p-8 text-on-pastel sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+    <div class="sticker pinned pin-poppy flex flex-col gap-6 bg-peach p-8 text-on-pastel sm:p-12 lg:flex-row lg:items-center lg:justify-between">
       <div>
         <h2 class="text-4xl sm:text-5xl">{t('home.ctaTitle')}</h2>
         <p class="mt-3 text-lg">{t('home.ctaText')}</p>
