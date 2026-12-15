@@ -32,7 +32,7 @@ const mainCat = data.category[0];
       {data.cover ? (
         <Image
           src={data.cover}
-          alt={data.coverAlt ?? ''}
+          alt={data.coverAlt?.[lang] ?? ''}
           widths={[400, 800]}
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
           class="absolute inset-0 h-full w-full object-cover"
@@ -51,7 +51,7 @@ const mainCat = data.category[0];
       </ul>
       {data.ongoing && (
         <span class="sticker-sm absolute right-3 bottom-3 rotate-2 bg-peach px-2.5 py-0.5 font-mono text-xs font-bold text-on-pastel">
-          🚧 {t('project.ongoing')}
+          {t('project.ongoing')}
         </span>
       )}
     </div>

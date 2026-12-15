@@ -6,6 +6,8 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GameEmbed from '../components/GameEmbed.astro';
 import WfcLab from '../components/WfcLab.astro';
+import Gallery from '../components/Gallery.astro';
+import Trailer from '../components/Trailer.astro';
 import type { Project } from '../lib/content';
 import { slugsIn } from '../lib/content';
 import { skillQuestHref } from '../lib/skills';
@@ -17,7 +19,7 @@ interface Props {
 const { project } = Astro.props;
 const { data, lang, slug } = project;
 const t = useTranslations(lang);
-const { Content } = await render(project);
+const { Content } = await render(project.entry);
 
 const other = otherLang(lang);
 const alternates = {
@@ -42,6 +44,8 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
   description={data.summary}
   alternates={alternates}
   ogType="article"
+  ogImage={`/og/${lang}/${slug}.png`}
+  ogImageAlt={`${data.title}: ${data.summary}`}
 >
   <article class="container-page pt-8">
     <a href={routes.projects[lang]} class="link">
@@ -54,7 +58,7 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
           <li class="chip text-accent">{t(`cat.${c}`)}</li>
         ))}
         {data.ongoing && (
-          <li class="chip border-on-pastel bg-peach text-on-pastel">🚧 {t('project.ongoing')}</li>
+          <li class="chip border-on-pastel bg-peach text-on-pastel">{t('project.ongoing')}</li>
         )}
       </ul>
       <h1 class="mt-4 text-5xl sm:text-6xl">
@@ -70,22 +74,24 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
         {data.cover && (
           <Image
             src={data.cover}
-            alt={data.coverAlt ?? ''}
+            alt={data.coverAlt?.[lang] ?? ''}
             widths={[800, 1200]}
             sizes="(min-width: 1024px) 800px, 100vw"
             class="sticker w-full"
           />
         )}
+        {data.trailer && <Trailer lang={lang} src={data.trailer} title={data.title} slug={slug} />}
         <div class="prose">
           <Content />
         </div>
+        {data.gallery && data.gallery.length > 0 && <Gallery lang={lang} items={data.gallery} />}
       </div>
 
       <aside class="sticker h-fit space-y-5 bg-surface p-6 lg:sticky lg:top-6">
         <dl class="space-y-4">
           <div>
             <dt class="kicker">{t('project.role')}</dt>
-            <dd class="mt-1 font-semibold">{data.role}</dd>
+            <dd class="mt-1 font-semibold">{t(`role.${data.role}`)}</dd>
           </div>
           <div>
             <dt class="kicker">{t('project.stack')}</dt>
@@ -157,7 +163,7 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
                     data-umami-event-slug={slug}
                     data-umami-event-type={type}
                   >
-                    {linkLabels[type]} ↗
+                    {linkLabels[type]}
                   </a>
                 </li>
               ))}

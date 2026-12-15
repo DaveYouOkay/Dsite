@@ -1,0 +1,8 @@
+category: [application]
+ongoing: true
+stack: [Rust, Tauri, React, Postgres, Redis]
+role: personal
+date: 2026-06
+cover: ./cover.png
+featured: true
+order: 20

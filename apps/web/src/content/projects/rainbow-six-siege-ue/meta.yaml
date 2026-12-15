@@ -1,0 +1,9 @@
+# TODO later: add `webgl: /games/<slug>/index.html` for a playable build.
+category: [game]
+ongoing: true
+stack: [C++, Unreal Engine, Blueprints, Multiplayer, Blender, Rust, Perforce]
+role: personal
+date: 2026-06
+cover: ./cover.webp
+featured: true
+order: 20

@@ -23,10 +23,11 @@ const initials = (org: string) =>
   {timeline.map((item) => (
     <li class="relative">
       <!-- Dot sits on the vertical line, vertically centred on the card -->
+      <!-- A daisy sits on the line: white for work, pink for school -->
       <span
         class:list={[
-          'absolute top-1/2 -left-[2.15rem] h-5 w-5 -translate-y-1/2 rounded-full border-3 border-ink',
-          item.kind === 'work' ? 'bg-pink' : 'bg-lilac',
+          'motif absolute top-1/2 -left-[2.85rem] h-9 w-9 -translate-y-1/2',
+          item.kind === 'work' ? 'bg-(image:--daisy)' : 'bg-[url(/garden/daisy-pink.svg)]',
         ]}
         aria-hidden="true"
       />

@@ -10,16 +10,17 @@ const max = 5;
 ---
 
 <aside
-  class="sticker relative rotate-1 bg-lilac p-6 text-on-pastel sm:p-8"
+  class="sticker pinned relative rotate-1 bg-lilac p-6 text-on-pastel sm:p-8"
   aria-label="Player card"
 >
   <div class="flex items-center gap-4">
-    <div
-      class="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border-3 border-on-pastel bg-pink font-display text-3xl font-extrabold"
-      aria-hidden="true"
-    >
-      {profile.initials}
-    </div>
+    <img
+      src="/assets/me.svg"
+      alt=""
+      width="96"
+      height="96"
+      class="h-24 w-24 shrink-0 -rotate-3 rounded-full border-3 border-on-pastel"
+    />
     <div>
       <p class="font-mono text-xs font-bold tracking-widest">{profile.hud[lang]}</p>
       <p class="font-display text-2xl font-extrabold">{profile.name}</p>
@@ -46,9 +47,9 @@ const max = 5;
   </dl>
 
   <span
-    class="sticker-sm absolute -top-4 -left-4 -rotate-6 bg-peach px-3 py-1 font-mono text-xs font-bold"
+    class="sticker-sm absolute -top-4 -left-4 -rotate-6 border-ink bg-poppy px-3 py-1 font-mono text-xs font-bold text-on-poppy"
     aria-hidden="true"
   >
-    ★ PLAYER 1
+    PLAYER 1
   </span>
 </aside>

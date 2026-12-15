@@ -10,18 +10,39 @@ const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
 
-<footer class="relative z-10 mt-24 border-t-3 border-ink bg-surface">
-  <div class="container-page flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
+<footer class="night-band relative z-10 mt-24">
+  <hr class="daisy-chain" aria-hidden="true" />
+  <span
+    class="motif absolute top-10 right-[8%] h-16 w-16 bg-[url(/garden/moon.svg)]"
+    aria-hidden="true"
+  ></span>
+  <span
+    class="motif absolute top-36 right-[22%] hidden h-5 w-5 bg-[url(/garden/star.svg)] md:block"
+    aria-hidden="true"
+  ></span>
+  <span
+    class="motif absolute -bottom-5 right-[12%] hidden h-20 w-20 bg-[url(/garden/daisy.svg)] md:block"
+    aria-hidden="true"
+  ></span>
+  <span
+    class="motif absolute -bottom-2 right-[6%] hidden h-12 w-12 bg-[url(/garden/daisy-pink.svg)] md:block"
+    aria-hidden="true"
+  ></span>
+  <span
+    class="motif absolute -bottom-3 right-[19%] hidden h-9 w-9 bg-[url(/garden/daisy-bud.svg)] md:block"
+    aria-hidden="true"
+  ></span>
+  <div class="container-page flex flex-col gap-6 pt-14 pb-10 md:flex-row md:items-center md:justify-between md:pr-40">
     <div>
       <p class="font-display text-2xl font-extrabold">{profile.name}</p>
-      <p class="text-muted">{profile.role[lang]}</p>
+      <p class="opacity-80">{profile.role[lang]}</p>
     </div>
     <ul class="flex flex-wrap gap-2">
       {profile.socials.map((s) => (
         <li>
           <a
             href={s.url}
-            class="chip hover:bg-pink hover:text-on-pastel"
+            class="chip hover:border-pink hover:bg-pink hover:text-on-pastel"
             rel="me noopener"
             target="_blank"
             data-umami-event="social_click"
@@ -33,25 +54,25 @@ const year = new Date().getFullYear();
       ))}
     </ul>
   </div>
-  <div class="container-page flex flex-col gap-2 pb-8 font-mono text-xs text-muted sm:flex-row sm:justify-between">
+  <div class="container-page flex flex-col gap-2 pb-12 font-mono text-xs opacity-85 sm:flex-row sm:justify-between md:pr-40">
     <p>
       © {year} {profile.name} · {t('footer.noCookies')}
     </p>
     <a
       href={routes.status[lang]}
-      class="inline-flex flex-wrap items-center gap-2 hover:text-accent"
+      class="inline-flex flex-wrap items-center gap-2 hover:text-butter"
       data-server-hp
     >
-      <span class="font-bold tracking-widest text-ink">SERVER HP</span>
+      <span class="font-bold tracking-widest">SERVER HP</span>
       <span class="hp-bar" aria-hidden="true" hidden data-hp-bar>
         {Array.from({ length: 10 }, () => (
           <i />
         ))}
       </span>
       <span data-hp-text></span>
-      <span>· {t('footer.status')} →</span>
+      <span>· {t('footer.status')}</span>
     </a>
-    <a href={routes.legal[lang]} class="hover:text-accent">
+    <a href={routes.legal[lang]} class="hover:text-butter">
       {t('footer.legal')}
     </a>
   </div>

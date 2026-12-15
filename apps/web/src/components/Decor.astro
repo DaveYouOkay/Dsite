@@ -1,29 +1,56 @@
 ---
-// Static background shapes. Purely decorative, no motion.
+// Scattered garden behind the page: flat daisies, hearts, sparkles and moons.
+// Purely decorative. Pastel and sparse so text on top stays legible; a few drift
+// gently (still under prefers-reduced-motion). By night the sparkles become stars.
+type Motif = 'daisy' | 'daisy-pink' | 'daisy-bud' | 'heart' | 'sparkle' | 'moon' | 'sprig';
+interface Seed {
+  m: Motif;
+  top: number; // % of page height
+  left: number; // % of page width
+  size: number; // px
+  rot?: number;
+  drift?: boolean;
+  wide?: boolean; // only from md up, keeps phones calm
+}
+
+const seeds: Seed[] = [
+  { m: 'sparkle', top: 3, left: 8, size: 22, drift: true },
+  { m: 'daisy-pink', top: 5, left: 88, size: 46, rot: 12, drift: true, wide: true },
+  { m: 'heart', top: 8, left: 66, size: 26, rot: -10, wide: true },
+  { m: 'daisy', top: 12, left: 3, size: 40, rot: 20 },
+  { m: 'sparkle', top: 14, left: 95, size: 16, wide: true },
+  { m: 'daisy-bud', top: 18, left: 48, size: 20, wide: true },
+  { m: 'moon', top: 22, left: 93, size: 34, rot: -8, wide: true },
+  { m: 'heart', top: 26, left: 6, size: 22, rot: 14, drift: true },
+  { m: 'sprig', top: 31, left: 97, size: 44, rot: 18, wide: true },
+  { m: 'daisy-pink', top: 35, left: 1, size: 34, rot: -12, wide: true },
+  { m: 'sparkle', top: 38, left: 56, size: 14, drift: true, wide: true },
+  { m: 'daisy', top: 43, left: 90, size: 52, rot: -6 },
+  { m: 'heart', top: 48, left: 30, size: 18, rot: 8, wide: true },
+  { m: 'sparkle', top: 51, left: 4, size: 18, drift: true },
+  { m: 'daisy-bud', top: 55, left: 75, size: 22, wide: true },
+  { m: 'daisy-pink', top: 60, left: 7, size: 42, rot: 24, drift: true, wide: true },
+  { m: 'heart', top: 64, left: 94, size: 24, rot: -14 },
+  { m: 'sparkle', top: 68, left: 40, size: 14, wide: true },
+  { m: 'daisy', top: 72, left: 2, size: 30, rot: 6 },
+  { m: 'moon', top: 76, left: 85, size: 26, rot: 10, drift: true, wide: true },
+  { m: 'daisy-bud', top: 80, left: 18, size: 18, wide: true },
+  { m: 'daisy-pink', top: 84, left: 96, size: 36, rot: -20 },
+  { m: 'heart', top: 88, left: 55, size: 20, rot: 4, wide: true },
+  { m: 'sparkle', top: 91, left: 10, size: 20, drift: true, wide: true },
+];
 ---
 
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-  <svg
-    class="absolute -top-24 -right-24 w-[28rem] max-w-[80vw] text-pink opacity-70"
-    viewBox="0 0 200 200"
-  >
-    <path
-      fill="currentColor"
-      d="M45.3,-58.2C57.6,-47.5,65.4,-31.6,69.4,-14.3C73.4,3,73.6,21.6,65.2,35.1C56.8,48.6,39.8,57,22.5,62.6C5.2,68.2,-12.4,71,-29.6,66.1C-46.8,61.2,-63.6,48.6,-70.6,31.9C-77.6,15.2,-74.8,-5.6,-66.4,-22.6C-58,-39.6,-44,-52.8,-28.9,-62.6C-13.8,-72.4,2.4,-78.8,17.4,-75.6C32.4,-72.4,33,-68.9,45.3,-58.2Z"
-      transform="translate(100 100)"
-    ></path>
-  </svg>
-  <svg
-    class="absolute top-[38rem] -left-32 w-[24rem] max-w-[70vw] text-lilac opacity-60"
-    viewBox="0 0 200 200"
-  >
-    <path
-      fill="currentColor"
-      d="M39.9,-51.6C52.4,-45.2,63.4,-34.2,68.1,-20.7C72.8,-7.2,71.2,8.8,64.6,22C58,35.2,46.4,45.6,33.2,53.4C20,61.2,5.2,66.4,-10.6,66.6C-26.4,66.8,-43.2,62,-54.3,50.8C-65.4,39.6,-70.8,22,-70.4,5.1C-70,-11.8,-63.8,-28,-52.6,-35C-41.4,-42,-25.2,-39.8,-11.2,-45.5C2.8,-51.2,27.4,-58,39.9,-51.6Z"
-      transform="translate(100 100)"
-    ></path>
-  </svg>
-  <svg class="absolute top-40 left-[8%] hidden w-10 text-ink md:block" viewBox="0 0 24 24">
-    <path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"></path>
-  </svg>
+  {seeds.map((s, i) => (
+    <span
+      class:list={[
+        'garden-seed motif absolute',
+        `g-${s.m}`,
+        s.wide && 'hidden md:inline-block',
+        s.drift && 'drift',
+      ]}
+      style={`top:${s.top}%;left:${s.left}%;width:${s.size}px;height:${s.size}px;--rot:${s.rot ?? 0}deg;--delay:${-((i * 1.7) % 11)}s`}
+    />
+  ))}
 </div>
