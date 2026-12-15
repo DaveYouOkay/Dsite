@@ -1,0 +1,7 @@
+# TODO later: add `webgl: /games/<slug>/index.html` for a playable build.
+category: [game, vr]
+stack: [VR, C#, Unity, String Simulation, Spatial Audio]
+role: school
+date: 2025-06
+featured: true
+order: 20

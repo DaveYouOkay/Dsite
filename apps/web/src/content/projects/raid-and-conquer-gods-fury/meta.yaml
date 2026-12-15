@@ -1,0 +1,7 @@
+# TODO if the game is updated: add `webgl: /games/<slug>/index.html` for a playable build.
+category: [game, vr]
+stack: [VR, Multiplayer, Unity, C#, ECS]
+role: school
+date: 2024-06
+featured: true
+order: 20

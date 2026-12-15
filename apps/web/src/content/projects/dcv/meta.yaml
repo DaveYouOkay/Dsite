@@ -1,0 +1,7 @@
+category: [tool]
+stack: [LaTeX, PowerShell, Bash]
+role: personal
+date: 2026-04
+cover: ./cover.jpg
+links:
+  github: 'https://github.com/DaveYouOkay/Dcv'

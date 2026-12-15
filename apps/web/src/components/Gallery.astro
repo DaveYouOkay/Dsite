@@ -1,0 +1,150 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  items: { src: ImageMetadata; alt?: { fr: string; en: string } }[];
+}
+const { lang, items } = Astro.props;
+const t = useTranslations(lang);
+
+// GIFs are linked as-is so they stay animated; other images get a large WebP for the viewer.
+const shots = await Promise.all(
+  items.map(async ({ src, alt }) => ({
+    src,
+    alt: alt?.[lang] ?? '',
+    gif: src.format === 'gif',
+    full:
+      src.format === 'gif'
+        ? src.src
+        : (await getImage({ src, width: Math.min(src.width, 1920), format: 'webp' })).src,
+  })),
+);
+---
+
+<section aria-labelledby="gallery-title" data-gallery>
+  <h2 id="gallery-title" class="kicker">
+    {t('project.gallery')}
+  </h2>
+  <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+    {shots.map((s, i) => (
+      <li>
+        {/* Without JS the link simply opens the full image. */}
+        <a
+          href={s.full}
+          class="sticker block aspect-16/10 overflow-hidden bg-surface-sunk"
+          data-gallery-item={i}
+          data-alt={s.alt}
+          aria-label={s.alt ? `${t('gallery.open')}: ${s.alt}` : t('gallery.open')}
+        >
+          {s.gif ? (
+            <img
+              src={s.src.src}
+              alt={s.alt}
+              width={s.src.width}
+              height={s.src.height}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover"
+            />
+          ) : (
+            <Image
+              src={s.src}
+              alt={s.alt}
+              widths={[320, 640]}
+              sizes="(min-width: 640px) 33vw, 50vw"
+              class="h-full w-full object-cover"
+            />
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <dialog
+    class="m-auto max-h-dvh max-w-[min(96vw,1600px)] bg-transparent p-0 backdrop:bg-night/85"
+    aria-label={t('project.gallery')}
+    data-gallery-dialog
+  >
+    <figure class="flex flex-col items-center gap-3">
+      <img
+        src=""
+        alt=""
+        class="sticker max-h-[82dvh] w-auto bg-surface object-contain"
+        data-gallery-full
+      />
+      <figcaption class="flex items-center gap-3 text-night-ink">
+        {shots.length > 1 && (
+          <button
+            type="button"
+            class="btn btn-secondary"
+            aria-label={t('gallery.prev')}
+            data-gallery-step="-1"
+          >
+            ←
+          </button>
+        )}
+        <span class="font-mono text-sm" data-gallery-caption />
+        {shots.length > 1 && (
+          <button
+            type="button"
+            class="btn btn-secondary"
+            aria-label={t('gallery.next')}
+            data-gallery-step="1"
+          >
+            →
+          </button>
+        )}
+        <form method="dialog">
+          <button class="btn btn-primary" aria-label={t('gallery.close')}>
+            ✕
+          </button>
+        </form>
+      </figcaption>
+    </figure>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-dialog]')!;
+    const full = root.querySelector<HTMLImageElement>('[data-gallery-full]')!;
+    const caption = root.querySelector<HTMLElement>('[data-gallery-caption]')!;
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]')];
+    let current = 0;
+
+    const show = (i: number) => {
+      current = (i + links.length) % links.length;
+      const link = links[current]!;
+      full.src = link.href;
+      full.alt = link.dataset.alt ?? '';
+      caption.textContent = [`${current + 1} / ${links.length}`, link.dataset.alt]
+        .filter(Boolean)
+        .join(' · ');
+    };
+
+    links.forEach((link, i) =>
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        show(i);
+        dialog.showModal();
+      }),
+    );
+    root
+      .querySelectorAll<HTMLButtonElement>('[data-gallery-step]')
+      .forEach((btn) =>
+        btn.addEventListener('click', () => show(current + Number(btn.dataset.galleryStep))),
+      );
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    // A click on the backdrop (outside the figure) closes the viewer.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => links[current]?.focus());
+  });
+</script>

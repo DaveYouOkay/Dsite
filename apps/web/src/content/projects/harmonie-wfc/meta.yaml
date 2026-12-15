@@ -1,11 +1,8 @@
----
-title: 'Harmonie WFC'
-summary: 'Wave Function Collapse en Rust avec Bevy, assets procéduraux via Houdini et Blender'
 category: [game]
 stack: [Rust, Bevy, WebAssembly, Blender, Houdini]
-role: 'Projet d’école'
+role: school
 date: 2025-06
-cover: '../cover/harmonie-cover.jpg'
+cover: ./cover.jpg
 featured: true
 order: 20
 links:
@@ -21,32 +18,3 @@ team:
     url: 'https://github.com/Onsraa'
   - name: DaveYouOkay
     url: 'https://github.com/DaveYouOkay'
----
-
-## Contexte
-
-...
-
-## Le concept
-
-...
-
-## Résultats
-
-...
-
-## Pourquoi
-
-...
-
-## Architecture
-
-...
-
-## Mes contributions
-
-...
-
-## Ce que j’en retiens
-
-...

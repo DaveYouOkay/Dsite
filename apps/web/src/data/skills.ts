@@ -58,6 +58,9 @@ export const topics = [
   'Multiplayer',
   'String Simulation',
   'Spatial Audio',
+  'LaTeX',
+  'PowerShell',
+  'Bash',
 ] as const;
 
 const norm = (s: string) => s.trim().toLowerCase();

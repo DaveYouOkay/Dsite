@@ -1,0 +1,78 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** A YouTube URL, or an .mp4/.webm path in /public. */
+  src: string;
+  title: string;
+  slug: string;
+}
+const { lang, src, title, slug } = Astro.props;
+const t = useTranslations(lang);
+
+const youtubeId = (() => {
+  if (src.startsWith('/')) return undefined;
+  const url = new URL(src);
+  if (url.hostname === 'youtu.be') return url.pathname.slice(1);
+  if (url.hostname.endsWith('youtube.com'))
+    return url.searchParams.get('v') ?? url.pathname.split('/').pop();
+  throw new Error(`Trailer "${src}" (${slug}): use a YouTube URL or a video file in /public.`);
+})();
+// youtube-nocookie: no YouTube cookies until the visitor presses play.
+const embed = youtubeId
+  ? `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`
+  : undefined;
+---
+
+{embed ? (
+  <div
+    class="sticker overflow-hidden bg-pink text-on-pastel"
+    data-trailer
+    data-src={embed}
+    data-title={title}
+  >
+    <div class="flex aspect-video flex-col items-center justify-center gap-4 p-6 text-center">
+      <p class="font-mono text-xs font-bold tracking-widest">▶ TRAILER</p>
+      <button
+        type="button"
+        class="btn btn-primary text-lg"
+        data-trailer-play
+        data-umami-event="trailer_play"
+        data-umami-event-slug={slug}
+      >
+        {t('project.trailer')}
+      </button>
+      <p class="max-w-sm text-sm">{t('project.trailerHint')}</p>
+    </div>
+  </div>
+) : (
+  <video
+    src={src}
+    controls
+    preload="metadata"
+    playsinline
+    class="sticker block aspect-video w-full bg-night"
+  >
+    <a href={src}>{t('project.trailer')}</a>
+  </video>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-trailer]').forEach((el) => {
+    el.querySelector('[data-trailer-play]')?.addEventListener(
+      'click',
+      () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = el.dataset.src ?? '';
+        iframe.title = el.dataset.title ?? 'Video';
+        iframe.className = 'block aspect-video w-full';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.setAttribute('allowfullscreen', '');
+        el.replaceChildren(iframe);
+        iframe.focus();
+      },
+      { once: true },
+    );
+  });
+</script>
