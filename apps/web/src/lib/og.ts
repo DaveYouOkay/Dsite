@@ -57,6 +57,7 @@ const tonesOf = (c: Palette) => ({
   game: c.lilac,
   vr: c.peach,
   tool: c.butter,
+  other: c.butter,
 });
 
 // satori reads woff/ttf, not woff2: these come from the static @fontsource packages.

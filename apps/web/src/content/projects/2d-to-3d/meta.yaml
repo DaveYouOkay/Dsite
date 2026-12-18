@@ -9,16 +9,24 @@ links:
   github: 'https://github.com/Chachoune963/FinalBlenderProject_3A_RVJV/tree/designUi'
 gallery:
   - src: ./gallery/addon-design.png
-    alt: { fr: "visuel de l'extension dans Blender", en: 'addon visual in Blender' }
+    alt:
+      fr: "visuel de l'extension dans Blender"
+      en: 'addon visual in Blender'
 
   - src: ./gallery/hamburger.png
-    alt: { fr: "Comparatif entre l'image d'un hamburger et son resultat en modèle 3D", en: 'Difference between a hamburger image and the result of the 3D Model' }
+    alt:
+      fr: "Comparatif entre l'image d'un hamburger et son resultat en modèle 3D"
+      en: 'Difference between a hamburger image and the result of the 3D Model'
 
   - src: ./gallery/handgun.png
-    alt: { fr: "Comparatif entre l'image d'un pistolet et son resultat en modèle 3D", en: 'Difference between a handgun image and the result of the 3D Model' }
+    alt:
+      fr: "Comparatif entre l'image d'un pistolet et son resultat en modèle 3D"
+      en: 'Difference between a handgun image and the result of the 3D Model'
 
   - src: ./gallery/police.png
-    alt: { fr: "Comparatif entre l'image d'une policiere et son resultat en modèle 3D", en: 'Difference between a police officer image and the result of the 3D Model' }
+    alt:
+      fr: "Comparatif entre l'image d'une policiere et son resultat en modèle 3D"
+      en: 'Difference between a police officer image and the result of the 3D Model'
 team:
   - name: Chachoune963
     url: 'https://github.com/Chachoune963'
