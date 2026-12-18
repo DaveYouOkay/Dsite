@@ -31,7 +31,13 @@ const alternates = {
 const webgl =
   data.webgl && existsSync(join(process.cwd(), 'public', data.webgl)) ? data.webgl : undefined;
 
-const linkLabels = { github: 'GitHub', demo: 'Demo', itch: 'itch.io', video: 'Video' } as const;
+const linkLabels = {
+  github: 'GitHub',
+  youtube: 'Youtube',
+  demo: 'Demo',
+  itch: 'itch.io',
+  video: 'Video',
+} as const;
 const links = Object.entries(data.links).filter(([, url]) => url) as [
   keyof typeof linkLabels,
   string,

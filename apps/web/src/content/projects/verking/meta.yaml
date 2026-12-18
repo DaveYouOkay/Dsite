@@ -1,0 +1,16 @@
+category: [game]
+stack: [Python, PyGame]
+role: school
+date: 2024-02
+cover: ./cover.png
+featured: true
+order: 20
+links:
+  github: 'https://github.com/DaveYouOkay/ESGI-PythonWormsLike'
+team:
+  - name: Frisk197
+    url: 'https://github.com/Frisk197'
+  - name: Joshua-Tangtonghi
+    url: 'https://github.com/Joshua-Tangtonghi'
+  - name: DaveYouOkay
+    url: 'https://github.com/DaveYouOkay'

@@ -48,6 +48,8 @@ export const topics = [
   'Tauri',
   'Redis',
   'Bevy',
+  'Pygame',
+  'AI',
   'Blender',
   'Houdini',
   'WebAssembly',

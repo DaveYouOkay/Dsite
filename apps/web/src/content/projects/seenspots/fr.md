@@ -1,32 +1,12 @@
 ---
 title: 'SeenSpots'
-summary: 'Application mobile pour enregistrer et visiter les lieux découverts sur les réseaux sociaux'
+summary: 'Une application mobile pour garder les lieux repérés sur les réseaux sociaux et aller les visiter'
 ---
 
-## Contexte
+Projet personnel : on voit un café, un point de vue ou une expo sur les réseaux sociaux, puis on l’oublie. SeenSpots les garde au même endroit, pour les retrouver le jour où l’on passe à côté.
 
-...
+## La stack
 
-## Le concept
+Une application mobile Tauri : le cœur en Rust, l’interface en React, les données dans PostgreSQL et Redis.
 
-...
-
-## Résultats
-
-...
-
-## Pourquoi
-
-...
-
-## Architecture
-
-...
-
-## Mes contributions
-
-...
-
-## Ce que j’en retiens
-
-...
+Le projet est en développement et n’est pas encore publié.

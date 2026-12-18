@@ -3,5 +3,12 @@ category: [game, vr]
 stack: [VR, C#, Unity, String Simulation, Spatial Audio]
 role: school
 date: 2025-06
-featured: true
+featured: false
 order: 20
+links:
+  github: 'https://github.com/Layers-Of-Reality-Games/Touch-Of-Music'
+team:
+  - name: MrSebi06
+    url: 'https://github.com/MrSebi06'
+  - name: DaveYouOkay
+    url: 'https://github.com/DaveYouOkay'

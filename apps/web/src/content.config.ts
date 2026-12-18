@@ -18,8 +18,8 @@ const projectMeta = defineCollection({
   }),
   schema: ({ image }) =>
     z.object({
-      category: z.array(z.enum(['web', 'application', 'game', 'vr', 'tool'])).min(1),
-      /** Still being built: shows a "🚧 In development" badge (not a category/filter). */
+      category: z.array(z.enum(['web', 'application', 'game', 'vr', 'tool', 'other'])).min(1),
+      /** Still being built: shows a "In development" badge (not a category/filter). */
       ongoing: z.boolean().default(false),
       /** Skill names (matched via src/data/skills.ts, aliases allowed) or declared topics. */
       stack: z
@@ -41,6 +41,7 @@ const projectMeta = defineCollection({
       links: z
         .object({
           github: z.url().optional(),
+          youtube: z.url().optional(),
           demo: z.url().optional(),
           itch: z.url().optional(),
           video: z.url().optional(),

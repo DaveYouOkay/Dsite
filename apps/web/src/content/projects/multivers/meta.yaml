@@ -1,0 +1,17 @@
+category: [other]
+stack: [Blender]
+role: school
+date: 2024-02
+cover: ./cover.png
+featured: true
+order: 20
+trailer: 'https://www.youtube.com/watch?v=QnK6E02Z9YM'
+links:
+  youtube: 'https://www.youtube.com/watch?v=QnK6E02Z9YM'
+team:
+  - name: Frisk197
+    url: 'https://github.com/Frisk197'
+  - name: Joshua-Tangtonghi
+    url: 'https://github.com/Joshua-Tangtonghi'
+  - name: DaveYouOkay
+    url: 'https://github.com/DaveYouOkay'

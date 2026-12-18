@@ -1,32 +1,12 @@
 ---
-title: "That's a quote"
-summary: 'Mobile app to save and note quote from people of your daily life'
+title: 'That’s a quote'
+summary: 'A mobile app to save the memorable lines from the people in your life'
 ---
 
-## Context
+A personal project: a friend, a colleague or a relative says something worth keeping. That’s a quote lets you save it on the spot, along with who said it.
 
-...
+## The stack
 
-## The concept
+A Tauri mobile app: Rust at the core, a React interface, data in PostgreSQL and Redis.
 
-...
-
-## Results
-
-...
-
-## Why
-
-...
-
-## Architecture
-
-...
-
-## My contributions
-
-...
-
-## Takeaways
-
-...
+The project is in development and not released yet.

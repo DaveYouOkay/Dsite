@@ -3,5 +3,14 @@ category: [game, vr]
 stack: [VR, Multiplayer, Unity, C#, ECS]
 role: school
 date: 2024-06
-featured: true
+featured: false
 order: 20
+links:
+  github: https://github.com/Frisk197/RaidAndConquerGodsFury
+team:
+  - name: Frisk197
+    url: 'https://github.com/Frisk197'
+  - name: Joshua-Tangtonghi
+    url: 'https://github.com/Joshua-Tangtonghi'
+  - name: DaveYouOkay
+    url: 'https://github.com/DaveYouOkay'

@@ -3,5 +3,6 @@ stack: [LaTeX, PowerShell, Bash]
 role: personal
 date: 2026-04
 cover: ./cover.jpg
+order: 20
 links:
   github: 'https://github.com/DaveYouOkay/Dcv'

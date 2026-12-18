@@ -20,3 +20,6 @@ apps/web/src/wasm/
 
 # Downloaded from the harmonies-wfc fork's releases (deploy.yml)
 apps/web/public/games/harmonie-wfc/
+
+# Local copies of VPS backups (just backup-pull)
+/backups/
