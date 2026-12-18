@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { slugsIn, type Post } from '../lib/content';
+import { blogPosting, breadcrumbs } from '../lib/schema';
 import { blogPath, dateFormat, otherLang, routes, useTranslations } from '../i18n/ui';
 
 interface Props {
@@ -16,6 +17,22 @@ const alternates = {
   [lang]: blogPath(lang, slug),
   ...((await slugsIn('blog', other)).has(slug) ? { [other]: blogPath(other, slug) } : {}),
 };
+const site = Astro.site!;
+const path = blogPath(lang, slug);
+const schema = [
+  blogPosting(site, lang, {
+    path,
+    title: data.title,
+    description: data.description,
+    date: data.date,
+    image: `/og/${lang}.png`,
+    tags: data.tags,
+  }),
+  breadcrumbs(site, lang, [
+    { name: t('blog.title'), path: routes.blog[lang] },
+    { name: data.title, path },
+  ]),
+];
 ---
 
 <Base
@@ -24,6 +41,7 @@ const alternates = {
   description={data.description}
   alternates={alternates}
   ogType="article"
+  schema={schema}
 >
   <article class="container-page pt-8">
     <a href={routes.blog[lang]} class="link">

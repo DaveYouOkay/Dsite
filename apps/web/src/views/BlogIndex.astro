@@ -2,13 +2,22 @@
 import Base from '../layouts/Base.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import { getPosts } from '../lib/content';
-import { alternatesFor, blogPath, dateFormat, useTranslations, type Lang } from '../i18n/ui';
+import {
+  alternatesFor,
+  blogPath,
+  dateFormat,
+  routes,
+  useTranslations,
+  type Lang,
+} from '../i18n/ui';
+import { breadcrumbs } from '../lib/schema';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const site = Astro.site!;
 const posts = await getPosts(lang);
 ---
 
@@ -17,6 +26,7 @@ const posts = await getPosts(lang);
   title={t('blog.title')}
   description={t('blog.intro')}
   alternates={alternatesFor('blog')}
+  schema={[breadcrumbs(site, lang, [{ name: t('blog.title'), path: routes.blog[lang] }])]}
   noindex={posts.length === 0}
 >
   <section class="container-page pt-8">

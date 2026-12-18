@@ -3,13 +3,15 @@ import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import { getProjects } from '../lib/content';
-import { alternatesFor, useTranslations, type Lang } from '../i18n/ui';
+import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
+import { breadcrumbs } from '../lib/schema';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const site = Astro.site!;
 const projects = await getProjects(lang);
 const categories = (['web', 'application', 'game', 'vr', 'tool'] as const).filter((c) =>
   projects.some((p) => p.data.category.includes(c)),
@@ -21,6 +23,7 @@ const categories = (['web', 'application', 'game', 'vr', 'tool'] as const).filte
   title={t('projects.title')}
   description={t('projects.intro')}
   alternates={alternatesFor('projects')}
+  schema={[breadcrumbs(site, lang, [{ name: t('projects.title'), path: routes.projects[lang] }])]}
 >
   <section class="container-page pt-8">
     <SectionTitle as="h1">{t('projects.title')}</SectionTitle>

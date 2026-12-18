@@ -2,13 +2,15 @@
 import Base from '../layouts/Base.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import { profile } from '../data/profile';
-import { alternatesFor, useTranslations, type Lang } from '../i18n/ui';
+import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
+import { breadcrumbs } from '../lib/schema';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const site = Astro.site!;
 const fr = lang === 'fr';
 // French LCEN (art. 6-III): identify the publisher and the host (name, address, phone).
 ---
@@ -18,6 +20,7 @@ const fr = lang === 'fr';
   title={t('legal.title')}
   description={t('legal.title')}
   alternates={alternatesFor('legal')}
+  schema={[breadcrumbs(site, lang, [{ name: t('legal.title'), path: routes.legal[lang] }])]}
 >
   <section class="container-page pt-8">
     <SectionTitle as="h1">{t('legal.title')}</SectionTitle>

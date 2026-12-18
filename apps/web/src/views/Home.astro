@@ -8,12 +8,14 @@ import SectionTitle from '../components/SectionTitle.astro';
 import { profile } from '../data/profile';
 import { getProjects } from '../lib/content';
 import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
+import { profilePage } from '../lib/schema';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const site = Astro.site!;
 const projects = await getProjects(lang);
 const featured = (
   projects.filter((p) => p.data.featured).length
@@ -22,7 +24,13 @@ const featured = (
 ).slice(0, 3);
 ---
 
-<Base lang={lang} description={t('meta.home')} alternates={alternatesFor('home')} ogType="profile">
+<Base
+  lang={lang}
+  description={t('meta.home')}
+  alternates={alternatesFor('home')}
+  ogType="profile"
+  schema={[profilePage(site, lang, routes.home[lang])]}
+>
   <!-- Hero -->
   <section class="container-page grid items-center gap-12 pt-8 pb-20 lg:grid-cols-[1.4fr_1fr] lg:pt-16">
     <div>

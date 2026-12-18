@@ -22,7 +22,10 @@ export const cvPath = (lang: Lang) => `/cv/david-bezin-cv-${lang}.pdf`;
 
 const fr = {
   'meta.home':
-    'Portfolio de David Bezin, développeur full-stack et jeu vidéo : projets web, jeux et réalité virtuelle.',
+    'David Bezin, développeur full-stack et jeu vidéo en France : portfolio de projets web, jeux et réalité virtuelle.',
+  'meta.aboutTitle': 'À propos de David Bezin',
+  'meta.about':
+    'David Bezin, développeur logiciel full-stack et jeu vidéo : 3 ans d’alternance en développement web et un diplôme d’ingénierie en réalité virtuelle et jeu vidéo.',
   'nav.home': 'Accueil',
   'nav.projects': 'Projets',
   'nav.about': 'À propos',
@@ -133,7 +136,10 @@ type Dict = Record<keyof typeof fr, string>;
 
 const en: Dict = {
   'meta.home':
-    'Portfolio of David Bezin, full-stack and game developer: web apps, games and virtual reality.',
+    'David Bezin, full-stack and game developer in France: a portfolio of web apps, games and virtual reality projects.',
+  'meta.aboutTitle': 'About David Bezin',
+  'meta.about':
+    'David Bezin, software, full-stack and game developer: 3 years as an apprentice web developer and a degree in virtual reality and game engineering.',
   'nav.home': 'Home',
   'nav.projects': 'Projects',
   'nav.about': 'About',

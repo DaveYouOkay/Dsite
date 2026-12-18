@@ -4,6 +4,27 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import http from 'node:http';
+import { readdirSync, readFileSync } from 'node:fs';
+
+/**
+ * Whether a language has a published blog post (no `draft: true`). The blog index is noindex
+ * while empty (see BlogIndex.astro), so it must stay out of the sitemap until then.
+ * @param {string} lang
+ */
+const hasPublishedPost = (lang) => {
+  const dir = new URL(`./src/content/blog/${lang}/`, import.meta.url);
+  try {
+    return readdirSync(dir)
+      .filter((f) => /\.mdx?$/.test(f))
+      .some((f) => !/^draft:\s*true\s*$/m.test(readFileSync(new URL(f, dir), 'utf8')));
+  } catch {
+    return false;
+  }
+};
+const emptyBlogs = [
+  ...(hasPublishedPost('fr') ? [] : ['/blog/']),
+  ...(hasPublishedPost('en') ? [] : ['/en/blog/']),
+];
 
 /**
  * Dev only: forward `/api/*` to the local Hono server (pnpm dev runs both).
@@ -49,8 +70,11 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     mdx(),
-    // The status page is live data with noindex: keep it out of the sitemap.
-    sitemap({ filter: (page) => !/\/(statut|en\/status)\/$/.test(page) }),
+    // Noindex pages stay out of the sitemap: the status page (live data) and an empty blog.
+    sitemap({
+      filter: (page) =>
+        !/\/(statut|en\/status)\/$/.test(page) && !emptyBlogs.includes(new URL(page).pathname),
+    }),
   ],
   // Short, shareable CV links (put these on LinkedIn / emails).
   redirects: {

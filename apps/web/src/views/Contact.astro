@@ -4,13 +4,15 @@ import SectionTitle from '../components/SectionTitle.astro';
 import ContactForm from '../components/ContactForm.astro';
 import CvButton from '../components/CvButton.astro';
 import { profile } from '../data/profile';
-import { alternatesFor, useTranslations, type Lang } from '../i18n/ui';
+import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
+import { breadcrumbs } from '../lib/schema';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const site = Astro.site!;
 ---
 
 <Base
@@ -18,6 +20,7 @@ const t = useTranslations(lang);
   title={t('contact.title')}
   description={t('contact.intro')}
   alternates={alternatesFor('contact')}
+  schema={[breadcrumbs(site, lang, [{ name: t('contact.title'), path: routes.contact[lang] }])]}
 >
   <section class="container-page pt-8">
     <SectionTitle as="h1">{t('contact.title')}</SectionTitle>

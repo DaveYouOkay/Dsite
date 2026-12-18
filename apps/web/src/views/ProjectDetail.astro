@@ -1,7 +1,7 @@
 ---
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GameEmbed from '../components/GameEmbed.astro';
@@ -11,6 +11,7 @@ import Trailer from '../components/Trailer.astro';
 import type { Project } from '../lib/content';
 import { slugsIn } from '../lib/content';
 import { skillQuestHref } from '../lib/skills';
+import { breadcrumbs, creativeWork } from '../lib/schema';
 import { dateFormat, otherLang, projectPath, routes, useTranslations } from '../i18n/ui';
 
 interface Props {
@@ -20,6 +21,8 @@ const { project } = Astro.props;
 const { data, lang, slug } = project;
 const t = useTranslations(lang);
 const { Content } = await render(project.entry);
+const site = Astro.site!;
+const ogImage = `/og/${lang}/${slug}.png`;
 
 const other = otherLang(lang);
 const alternates = {
@@ -42,6 +45,24 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
   keyof typeof linkLabels,
   string,
 ][];
+
+const cover = data.cover && (await getImage({ src: data.cover, width: 1200, format: 'jpg' }));
+const schema = [
+  creativeWork(site, lang, {
+    path: projectPath(lang, slug),
+    name: data.title,
+    description: data.summary,
+    date: data.date,
+    images: [ogImage, ...(cover ? [cover.src] : [])],
+    keywords: data.stack,
+    sameAs: links.map(([, url]) => url),
+    team: data.team,
+  }),
+  breadcrumbs(site, lang, [
+    { name: t('projects.title'), path: routes.projects[lang] },
+    { name: data.title, path: projectPath(lang, slug) },
+  ]),
+];
 ---
 
 <Base
@@ -50,8 +71,9 @@ const links = Object.entries(data.links).filter(([, url]) => url) as [
   description={data.summary}
   alternates={alternates}
   ogType="article"
-  ogImage={`/og/${lang}/${slug}.png`}
+  ogImage={ogImage}
   ogImageAlt={`${data.title}: ${data.summary}`}
+  schema={schema}
 >
   <article class="container-page pt-8">
     <a href={routes.projects[lang]} class="link">

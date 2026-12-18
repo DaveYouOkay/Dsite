@@ -7,20 +7,26 @@ import CvButton from '../components/CvButton.astro';
 import PlayerCard from '../components/PlayerCard.astro';
 import { profile } from '../data/profile';
 import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
+import { breadcrumbs, profilePage } from '../lib/schema';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const site = Astro.site!;
 ---
 
 <Base
   lang={lang}
-  title={t('about.title')}
-  description={profile.tagline[lang]}
+  title={t('meta.aboutTitle')}
+  description={t('meta.about')}
   alternates={alternatesFor('about')}
   ogType="profile"
+  schema={[
+    profilePage(site, lang, routes.about[lang]),
+    breadcrumbs(site, lang, [{ name: t('about.title'), path: routes.about[lang] }]),
+  ]}
 >
   <section class="container-page grid gap-12 pt-8 lg:grid-cols-[1.4fr_1fr]">
     <div>
