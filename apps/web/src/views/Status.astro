@@ -43,6 +43,9 @@ const stateLabels = {
     data-some-issue={t('status.someIssue')}
     data-updated={t('status.updated')}
     data-unavailable={t('status.unavailable')}
+    data-checks={t('status.checks')}
+    data-last-issue={t('status.lastIssue')}
+    data-no-issue={t('status.noIssue')}
   >
     <SectionTitle as="h1">{t('status.title')}</SectionTitle>
     <p class="-mt-4 max-w-2xl text-lg text-muted">{t('status.intro')}</p>
@@ -53,7 +56,10 @@ const stateLabels = {
         <p class="font-mono text-xs font-bold tracking-widest">
           SERVER HP · 30 {lang === 'fr' ? 'j' : 'd'}
         </p>
-        <p class="mt-2 font-display text-5xl font-extrabold sm:text-6xl" data-overall-pct>
+        <p
+          class="mt-2 font-display text-[min(3rem,15vw)] font-extrabold sm:text-6xl"
+          data-overall-pct
+        >
           –
         </p>
         <p class="mt-2 font-semibold" role="status" aria-live="polite" data-overall-text>
@@ -75,14 +81,14 @@ const stateLabels = {
 
     <template data-service-template>
       <li class="sticker bg-surface p-5 sm:p-6">
-        <div class="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 class="flex items-center gap-3 text-2xl">
-            <span class="status-dot" data-dot></span>
-            <span data-name></span>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 class="flex min-w-0 items-center gap-3 text-xl sm:text-2xl">
+            <span class="status-dot shrink-0" data-dot></span>
+            <span class="min-w-0 [overflow-wrap:anywhere]" data-name></span>
           </h2>
           <p class="font-mono text-sm font-bold" data-state></p>
         </div>
-        <dl class="mt-4 grid grid-cols-3 gap-3 font-mono text-sm">
+        <dl class="mt-4 flex flex-wrap gap-x-8 gap-y-3 font-mono text-sm">
           <div>
             <dt class="text-muted">{t('status.h24')}</dt>
             <dd class="font-bold" data-u24></dd>
@@ -96,8 +102,9 @@ const stateLabels = {
             <dd class="font-bold" data-ping></dd>
           </div>
         </dl>
-        <p class="kicker mt-5 mb-2">{t('status.checks')}</p>
-        <div class="beat-strip" data-beats></div>
+        <p class="kicker mt-5 mb-2" data-checks></p>
+        <div class="beat-strip" role="img" data-beats></div>
+        <p class="mt-2 font-mono text-xs text-muted" data-incident></p>
       </li>
     </template>
 
@@ -159,6 +166,9 @@ const stateLabels = {
     const $ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) =>
       el.querySelector<T>(sel)!;
     const time = (d: Date) => d.toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
+    // Must match the .beat-strip breakpoint in global.css: phones show the newest 48 checks.
+    const narrow = matchMedia('(max-width: 639px)');
+    const shownCount = (total: number) => (narrow.matches ? Math.min(total, 48) : total);
 
     loadStatus().then((status) => {
       if (!status) {
@@ -182,10 +192,12 @@ const stateLabels = {
         $('[data-u30]', card).textContent = formatPct(s.uptime30, lang);
         $('[data-ping]', card).textContent = s.ping === null ? '–' : `${s.ping} ms`;
         const strip = $('[data-beats]', card);
-        strip.setAttribute(
-          'aria-label',
-          `${s.beats.filter((b) => b.s === 'up').length}/${s.beats.length} ${labels.up}`,
-        );
+        strip.dataset.total = String(s.beats.length);
+        // The text summary carries what the colours and per-bar tooltips show (touch has no tooltips).
+        const issue = s.beats.findLast((b) => b.s === 'down' || b.s === 'pending');
+        $('[data-incident]', card).textContent = issue
+          ? `${root.dataset.lastIssue} ${time(parseKumaTime(issue.t))} · ${labels[issue.s] ?? issue.s}`
+          : (root.dataset.noIssue ?? '');
         for (const b of s.beats) {
           const bar = document.createElement('i');
           bar.dataset.s = b.s;
@@ -194,6 +206,24 @@ const stateLabels = {
         }
         list.append(card);
       }
+      // Label each strip with the checks actually on screen, and keep it right if the width changes.
+      const labelStrips = () =>
+        list.querySelectorAll<HTMLElement>('[data-beats]').forEach((strip) => {
+          const n = shownCount(Number(strip.dataset.total));
+          const shown = [...strip.children].slice(-n) as HTMLElement[];
+          const up = shown.filter((b) => b.dataset.s === 'up').length;
+          const down = shown.filter((b) => b.dataset.s === 'down').length;
+          strip.previousElementSibling!.textContent = (root.dataset.checks ?? '').replace(
+            '{n}',
+            String(n),
+          );
+          strip.setAttribute(
+            'aria-label',
+            `${up}/${n} ${labels.up}${down ? `, ${down} ${labels.down}` : ''}`,
+          );
+        });
+      labelStrips();
+      narrow.addEventListener('change', labelStrips);
       $('[data-updated-at]').textContent =
         `${root.dataset.updated} ${time(new Date(status.updatedAt))}`;
     });
