@@ -12,7 +12,7 @@ How david-bezin.fr is built, deployed and run. For setup and day-to-day operatio
 | Hosting     | OVH VPS (Debian), everything in **Docker**                                                   |
 | Proxy, TLS  | **Caddy**: automatic Let's Encrypt, security headers, zstd/gzip                              |
 | Analytics   | **Umami**, self-hosted and cookieless (no consent banner)                                    |
-| Monitoring  | **Uptime Kuma**, shown on the site's status page                                             |
+| Monitoring  | **Uptime Kuma**, shown on the site's status page; **Beszel** for server resources            |
 | CI/CD       | GitHub Actions → GHCR images → SSH deploy                                                    |
 
 ## Repository
@@ -68,18 +68,19 @@ pnpm workspace monorepo, plus a Cargo workspace for the Rust crates.
                      └──────────┘
 ```
 
-| Host                    | Routes to                                      |
-| ----------------------- | ---------------------------------------------- |
-| `david-bezin.fr`        | `web`, `/api/*` → `api`, `/insights/*` → Umami |
-| `www.david-bezin.fr`    | 301 → apex                                     |
-| `stats.david-bezin.fr`  | Umami dashboard                                |
-| `status.david-bezin.fr` | Uptime Kuma status page                        |
+| Host                     | Routes to                                      |
+| ------------------------ | ---------------------------------------------- |
+| `david-bezin.fr`         | `web`, `/api/*` → `api`, `/insights/*` → Umami |
+| `www.david-bezin.fr`     | 301 → apex                                     |
+| `stats.david-bezin.fr`   | Umami dashboard                                |
+| `status.david-bezin.fr`  | Uptime Kuma status page                        |
+| `monitor.david-bezin.fr` | Beszel server monitoring (CPU, RAM, disk)      |
 
 - **Images:** multi-stage builds; `web` is static files on unprivileged nginx, `api` runs as non-root on Node Alpine.
 - **Hardening:** read-only containers where possible, `no-new-privileges`, dropped capabilities, health checks, log rotation, pinned versions. Postgres is only on an internal network.
 - **Multi-project:** Caddy has its own stack; each project is a compose stack joining the external `proxy` network and adds one file in `infra/proxy/sites/`.
 - **Server:** SSH keys only, a dedicated deploy user, `ufw` (22/80/443), `fail2ban`, unattended security upgrades (`infra/scripts/bootstrap-vps.sh`).
-- **Backups:** nightly archive of the Umami database and Kuma data, kept 7 days, with an optional off-site copy over SFTP.
+- **Backups:** nightly archive of the Umami database, Kuma data and Beszel data, kept 7 days, with an optional off-site copy over SFTP.
 - **Secrets** live in `.env` files on the server only; the repository holds `.env.example` templates.
 
 ## Delivery

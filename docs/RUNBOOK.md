@@ -12,6 +12,7 @@ Server: OVH VPS-2, Debian 13. Everything lives in `/opt/dsite/infra` and runs as
    | A    | `www`                | VPS IP |
    | A    | `stats`              | VPS IP |
    | A    | `status`             | VPS IP |
+   | A    | `monitor`            | VPS IP |
 
    Remove any old `A`/`CNAME` records for these names that point to the shared hosting.
 
@@ -53,7 +54,15 @@ Server: OVH VPS-2, Debian 13. Everything lives in `/opt/dsite/infra` and runs as
 
 8. **Uptime Kuma:** open https://status.david-bezin.fr, create the admin account, then add HTTP monitors for `https://david-bezin.fr/` and `https://david-bezin.fr/api/health`, with email notifications.
 
-9. **Search Console:** add the domain property, then submit `https://david-bezin.fr/sitemap-index.xml`.
+9. **Beszel (server monitoring):** open https://monitor.david-bezin.fr and create the admin account. Click **Add System**, choose **Docker**, name it `vps`, and set the host to `/beszel_socket/beszel.sock`. Copy the **public key** and **token** it shows into `BESZEL_KEY` and `BESZEL_TOKEN` in `portfolio/.env`, then restart the agent:
+
+   ```bash
+   cd /opt/dsite/infra/portfolio && docker compose --env-file .env --env-file .image.env up -d beszel-agent
+   ```
+
+   Until those two values are set, the agent keeps restarting; that is expected. Under Settings › Notifications you can add alerts (e.g. RAM or disk above 90%).
+
+10. **Search Console:** add the domain property, then submit `https://david-bezin.fr/sitemap-index.xml`.
 
 ## 2. Day-to-day
 
@@ -69,13 +78,13 @@ Server: OVH VPS-2, Debian 13. Everything lives in `/opt/dsite/infra` and runs as
 
 ## 3. Backups and restore
 
-- Every night at 03:00, Umami's Postgres data and Uptime Kuma's data are archived to `infra/portfolio/backups/` (7 days kept). The database is briefly stopped during the snapshot so the copy is consistent.
+- Every night at 03:00, Umami's Postgres data, Uptime Kuma's data and Beszel's data are archived to `infra/portfolio/backups/` (7 days kept). The database is briefly stopped during the snapshot so the copy is consistent.
 - **Off-site copy:** set the `BACKUP_SSH_*` variables to send each archive to the OVH shared hosting over SFTP. SSH/SFTP access depends on your hosting plan, so check it in the OVH Manager › Hosting › FTP-SSH. OVH's own _Automated Backup_ of the VPS is a third layer.
 - Run a backup now: `docker compose --env-file .env --env-file .image.env exec backup backup`
 - Restore:
   ```bash
   cd /opt/dsite/infra/portfolio
-  docker compose --env-file .env --env-file .image.env stop umami db kuma
+  docker compose --env-file .env --env-file .image.env stop umami db kuma beszel
   mkdir -p /tmp/restore && tar -xzf backups/portfolio-<date>.tar.gz -C /tmp/restore
   # copy each folder back into its volume, e.g.:
   docker run --rm -v portfolio_umami-db:/target -v /tmp/restore/backup/umami-db:/src alpine \

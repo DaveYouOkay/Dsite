@@ -42,3 +42,10 @@ status.david-bezin.fr {
 	encode zstd gzip
 	reverse_proxy portfolio-kuma:3001
 }
+
+# Server monitoring dashboard (Beszel has its own login).
+monitor.david-bezin.fr {
+	import security_headers
+	encode zstd gzip
+	reverse_proxy portfolio-beszel:8090
+}

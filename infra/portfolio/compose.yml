@@ -89,6 +89,38 @@ services:
     networks:
       proxy: { aliases: [portfolio-kuma] }
 
+  # ── Server monitoring (Beszel): CPU, RAM, disk, network, per container ──
+  # The hub is the dashboard; the agent reads the host's stats and reports to it.
+  beszel:
+    <<: *defaults
+    image: henrygd/beszel:${BESZEL_VERSION:-0.21.2}
+    environment:
+      APP_URL: https://monitor.david-bezin.fr
+    ports:
+      - '127.0.0.1:8090:8090' # loopback only: lets the host-network agent reach the hub
+    volumes:
+      - beszel-data:/beszel_data
+      - beszel-socket:/beszel_socket
+    labels:
+      - docker-volume-backup.stop-during-backup=true
+    networks:
+      proxy: { aliases: [portfolio-beszel] }
+
+  beszel-agent:
+    <<: *defaults
+    image: henrygd/beszel-agent:${BESZEL_VERSION:-0.21.2}
+    network_mode: host # needed to see the host's real network traffic
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: http://localhost:8090
+      # Both come from the hub: Add System › Docker (see docs/RUNBOOK.md).
+      KEY: ${BESZEL_KEY:-}
+      TOKEN: ${BESZEL_TOKEN:-}
+    volumes:
+      - beszel-agent-data:/var/lib/beszel-agent
+      - beszel-socket:/beszel_socket
+      - /var/run/docker.sock:/var/run/docker.sock:ro # per-container stats
+
   # ── Nightly backups: local archive + optional off-site SFTP copy ───────
   backup:
     <<: *defaults
@@ -107,6 +139,7 @@ services:
     volumes:
       - umami-db:/backup/umami-db:ro
       - kuma-data:/backup/kuma-data:ro
+      - beszel-data:/backup/beszel-data:ro
       - ./backups:/archive
       - /var/run/docker.sock:/var/run/docker.sock:ro # to stop db/kuma during the snapshot
 
@@ -119,3 +152,6 @@ networks:
 volumes:
   umami-db:
   kuma-data:
+  beszel-data:
+  beszel-agent-data:
+  beszel-socket:
