@@ -3,3 +3,5 @@ pnpm-lock.yaml
 **/.astro
 target
 apps/web/src/wasm
+**/test-results
+**/playwright-report
