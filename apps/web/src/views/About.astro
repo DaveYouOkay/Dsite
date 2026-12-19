@@ -28,7 +28,7 @@ const site = Astro.site!;
     breadcrumbs(site, lang, [{ name: t('about.title'), path: routes.about[lang] }]),
   ]}
 >
-  <section class="container-page grid gap-12 pt-8 lg:grid-cols-[1.4fr_1fr]">
+  <section class="container-page grid grid-cols-1 gap-12 pt-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
     <div>
       <SectionTitle as="h1">{t('about.title')}</SectionTitle>
       <div class="prose">
@@ -39,7 +39,7 @@ const site = Astro.site!;
       <div class="mt-8 flex flex-wrap gap-4">
         <CvButton lang={lang} source="about" />
         <a href={routes.contact[lang]} class="btn btn-secondary">
-          {t('cta.contact')}
+          <span class="min-w-0">{t('cta.contact')}</span>
         </a>
       </div>
     </div>

@@ -33,6 +33,10 @@
   --on-pastel: #221338;
   --shadow-ink: var(--ink);
   --focus: var(--accent-2);
+  /* Status fills drawn straight on a light surface: each keeps 3:1 against white (WCAG 1.4.11). */
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #dc2626;
 }
 
 [data-theme='dark'] {
@@ -58,6 +62,9 @@
   /* Night: stickers cast a lilac shadow, so they look moonlit instead of vanishing. */
   --shadow-ink: var(--lilac);
   --focus: var(--butter);
+  --ok: #3fbf7f;
+  --warn: #f2a65a;
+  --bad: #e5484d;
 }
 
 @theme inline {
@@ -94,6 +101,8 @@
     font-family: var(--font-sans);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    /* A word wider than its box breaks instead of spilling out (narrow phones, 200% text). */
+    overflow-wrap: break-word;
   }
   h1,
   h2,
@@ -102,6 +111,13 @@
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.02em;
+    /* Long single words and hostnames break instead of widening the page (WCAG 1.4.4/1.4.10). */
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  /* Fieldsets default to min-content width, which lets native controls push past their box. */
+  fieldset {
+    min-inline-size: 0;
   }
   :focus-visible {
     outline: 3px solid var(--focus);
@@ -147,8 +163,14 @@
 
   .btn {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    max-width: 100%;
+    text-align: center;
+    /* A label too long for a narrow screen breaks only if it sits in a span that can shrink:
+       wrap long labels in <span class="min-w-0"> (a bare text label can't shrink in a flex box). */
+    overflow-wrap: break-word;
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.7rem 1.3rem;
@@ -227,6 +249,16 @@
   .pinned.pin-l::after {
     right: auto;
     left: -18px;
+  }
+  /* Phones: the card is flush with the page padding, so the daisy tucks in to stay on screen
+     (even 2px past the edge makes a phone zoom the whole page out). */
+  @media (max-width: 639px) {
+    .pinned::after {
+      right: -10px;
+    }
+    .pinned.pin-l::after {
+      left: -10px;
+    }
   }
   .pinned.pin-poppy::after {
     background-image: url('/garden/poppy.svg');
@@ -391,34 +423,50 @@
     border-radius: 4px;
   }
 
-  /* Status page: one bar per Kuma check */
+  /* Status page: one bar per Kuma check, newest on the right. Bars shrink to fit; on phones only
+     the newest 48 show (Status.astro reads the same breakpoint to label the count).
+     Height backs up colour: up 60%, pending 80%, down full, maintenance striped. */
   .beat-strip {
     display: flex;
-    gap: 2px;
+    gap: 1px;
     height: 2rem;
-    align-items: stretch;
+    min-width: 0;
+    overflow: hidden;
+    align-items: flex-end;
+    justify-content: flex-end;
   }
   .beat-strip > i {
-    flex: 1;
-    min-width: 2px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 35%;
     border-radius: 2px;
     background: var(--muted);
     opacity: 0.35;
   }
+  @media (max-width: 639px) {
+    .beat-strip > i:nth-last-child(n + 49) {
+      display: none;
+    }
+  }
   .beat-strip > i[data-s='up'] {
-    background: #3fbf7f;
+    height: 60%;
+    background: var(--ok);
     opacity: 1;
   }
   .beat-strip > i[data-s='down'] {
-    background: #e5484d;
+    height: 100%;
+    background: var(--bad);
     opacity: 1;
   }
   .beat-strip > i[data-s='pending'] {
-    background: #f2a65a;
+    height: 80%;
+    background: var(--warn);
     opacity: 1;
   }
   .beat-strip > i[data-s='maintenance'] {
-    background: var(--accent-2);
+    height: 100%;
+    background: repeating-linear-gradient(45deg, var(--accent-2) 0 2px, transparent 2px 4px);
+    box-shadow: inset 0 0 0 1px var(--accent-2);
     opacity: 1;
   }
 
@@ -542,6 +590,7 @@
     background: var(--daisy-bud) 0 4px / 36px 36px no-repeat;
   }
   .prose code {
+    overflow-wrap: anywhere;
     font-family: var(--font-mono);
     font-size: 0.9em;
     background: color-mix(in oklab, var(--lilac) 35%, transparent);

@@ -26,11 +26,11 @@ const isActive = (href: string) => path.startsWith(href);
 ---
 
 <header class="relative z-20">
-  <div class="container-page flex items-center justify-between gap-4 py-5">
+  <div class="container-page flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-5">
     <a
       href={routes.home[lang]}
-      class="sticker-sm bg-pink px-3 py-1 font-display text-xl font-extrabold text-on-pastel"
-      aria-label={`${profile.name}, ${t('nav.home')}`}
+      class="sticker-sm inline-flex min-h-11 items-center bg-pink px-3 py-1 font-display text-xl font-extrabold text-on-pastel"
+      aria-label={`${profile.initials}, ${profile.name}, ${t('nav.home')}`}
     >
       {profile.initials}
     </a>
@@ -54,13 +54,13 @@ const isActive = (href: string) => path.startsWith(href);
       </ul>
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
       <a
         href={otherHref}
         hreflang={other}
         lang={other}
         class="sticker-sm grid h-11 min-w-11 place-items-center bg-surface px-2 font-mono text-sm font-bold"
-        aria-label={t('lang.switch')}
+        aria-label={`${other.toUpperCase()}, ${t('lang.switch')}`}
         title={languages[other]}
         data-umami-event="lang_switch"
         data-umami-event-to={other}
@@ -73,7 +73,10 @@ const isActive = (href: string) => path.startsWith(href);
         <summary class="sticker-sm grid h-11 cursor-pointer list-none place-items-center bg-lilac px-3 font-display font-bold text-on-pastel [&::-webkit-details-marker]:hidden">
           {t('nav.menu')}
         </summary>
-        <nav aria-label="Mobile" class="sticker absolute right-0 mt-3 w-56 bg-surface p-2">
+        <nav
+          aria-label="Mobile"
+          class="sticker absolute right-0 mt-3 w-56 max-w-[calc(100vw-2rem)] bg-surface p-2"
+        >
           <ul class="font-display text-lg font-bold">
             <li>
               <a

@@ -23,3 +23,10 @@ apps/web/public/games/harmonie-wfc/
 
 # Local copies of VPS backups (just backup-pull)
 /backups/
+
+# Playwright (apps/web)
+test-results/
+playwright-report/
+
+# Audits
+docs/audits/

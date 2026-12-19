@@ -26,9 +26,14 @@ setup-rust:
     rustup component add rustfmt clippy
     cargo install wasm-bindgen-cli --version 0.2.130 --locked
 
-# Everything a fresh clone needs: deps, wasm, and the 3D game build
+# Chromium for the browser tests (just e2e)
 [group('setup')]
-bootstrap: install wasm game
+setup-e2e:
+    pnpm --filter @dsite/web exec playwright install --only-shell chromium
+
+# Everything a fresh clone needs: deps, wasm, the 3D game build and the test browser
+[group('setup')]
+bootstrap: install wasm game setup-e2e
 
 # ─── Develop ────────────────────────────────────────────────────────────
 
@@ -105,9 +110,14 @@ test-watch:
 test-rust:
     cargo test -p wfc-core --release
 
+# Phone layouts + axe on the built site (needs `just build` first): just e2e [playwright args]
+[group('quality')]
+e2e *args:
+    pnpm --filter @dsite/web test:e2e {{ args }}
+
 # Run the same checks as CI, before you push
 [group('quality')]
-ci: fmt-check check test build lint-rust test-rust wasm
+ci: fmt-check check test build e2e lint-rust test-rust wasm
 
 # ─── Build ──────────────────────────────────────────────────────────────
 

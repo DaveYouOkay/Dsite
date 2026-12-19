@@ -32,7 +32,7 @@ const featured = (
   schema={[profilePage(site, lang, routes.home[lang])]}
 >
   <!-- Hero -->
-  <section class="container-page grid items-center gap-12 pt-8 pb-20 lg:grid-cols-[1.4fr_1fr] lg:pt-16">
+  <section class="container-page grid grid-cols-1 items-center gap-12 pt-8 pb-20 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:pt-16">
     <div>
       {profile.availability && (
         <p class="sticker-sm mb-6 inline-flex items-center gap-2 bg-surface px-3 py-1 font-mono text-xs font-bold">
@@ -51,7 +51,7 @@ const featured = (
       <div class="mt-8 flex flex-wrap gap-4">
         <CvButton lang={lang} source="home_hero" variant="poppy" />
         <a href={routes.projects[lang]} class="btn btn-secondary">
-          {t('cta.projects')}
+          <span class="min-w-0">{t('cta.projects')}</span>
         </a>
       </div>
     </div>
@@ -68,7 +68,7 @@ const featured = (
         {t('home.allProjects')}
       </a>
     </div>
-    <ul class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
       {featured.map((p, i) => (
         <li class:list={[i === 0 && 'pinned']}>
           <ProjectCard project={p} />
@@ -98,7 +98,7 @@ const featured = (
       </div>
       <div class="flex flex-wrap gap-4">
         <a href={routes.contact[lang]} class="btn btn-ghost">
-          {t('cta.contact')}
+          <span class="min-w-0">{t('cta.contact')}</span>
         </a>
         <CvButton lang={lang} source="home_cta" variant="primary" />
       </div>

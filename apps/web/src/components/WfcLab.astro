@@ -98,22 +98,23 @@ const control =
     <p class="mt-2 max-w-2xl">{text.intro}</p>
   </div>
 
-  <div class="relative aspect-4/3 border-b-3 border-ink bg-[#efe9ff] dark:bg-[#2b2047]">
+  <!-- 4:3 at least: the start overlay is in flow, so large text grows the box instead of being cut. -->
+  <div class="relative grid aspect-4/3 grid-cols-1 border-b-3 border-ink bg-[#efe9ff] dark:bg-[#2b2047]">
     <canvas
       class="absolute inset-0 h-full w-full"
       role="img"
       aria-label={text.title}
       data-canvas
     ></canvas>
-    <div class="absolute inset-0 grid place-items-center p-6 text-center" data-cover>
-      <div>
+    <div class="relative grid grid-cols-1 place-items-center p-3 text-center sm:p-6" data-cover>
+      <div class="max-w-full min-w-0">
         <button
           type="button"
           class="btn btn-primary text-lg"
           data-start
           data-umami-event="wfc_start"
         >
-          {text.start}
+          <span class="min-w-0">{text.start}</span>
         </button>
         <p class="mt-3 font-mono text-xs text-muted">~20 KB · Rust · WebAssembly</p>
       </div>
@@ -125,7 +126,7 @@ const control =
     data-hud
   ></p>
 
-  <form class="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_1fr]" data-controls inert>
+  <form class="grid grid-cols-1 gap-6 p-5 sm:p-6 lg:grid-cols-2" data-controls inert>
     <div class="space-y-4">
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn btn-primary px-4 py-2 text-sm" data-generate>
@@ -142,7 +143,7 @@ const control =
         </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-3">
         <label class="text-sm font-semibold">
           {text.seed}
           <input
@@ -198,10 +199,10 @@ const control =
         <legend class="kicker">{text.weights}</legend>
         <div class="mt-2 space-y-2">
           {groups.map((g) => (
-            <label class="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-3 text-sm">
+            <label class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[5.5rem_minmax(0,1fr)_2.5rem]">
               <span class="font-semibold">{text.groups[g]}</span>
               <input
-                class="accent-[var(--accent)]"
+                class="order-last col-span-2 w-full min-w-0 accent-[var(--accent)] sm:order-none sm:col-span-1"
                 type="range"
                 name={`w-${g}`}
                 min="0"
