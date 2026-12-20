@@ -3,6 +3,7 @@
  * satori lays the card out as SVG (text turned into paths), sharp converts it to PNG.
  * Served at /og/<lang>.png (site card), /og/<lang>-dark.png (its dark alternative)
  * and /og/<lang>/<slug>.png (one per project).
+ * Also the GitHub profile banner, /github/banner.svg and /github/banner-dark.svg.
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -34,6 +35,8 @@ const palettes = {
     lilac: '#d9ccff',
     peach: '#ffe0cc',
     butter: '#ffe08a',
+    poppy: '#c8272f',
+    onPoppy: '#fff8f0',
   },
   dark: {
     bg: '#120c24',
@@ -48,6 +51,8 @@ const palettes = {
     lilac: '#b9a4ff',
     peach: '#ffc9a8',
     butter: '#ffd765',
+    poppy: '#ff6259',
+    onPoppy: '#1b0a12',
   },
 };
 type Palette = (typeof palettes)[OgTheme];
@@ -278,4 +283,150 @@ export async function siteCard(lang: Lang, theme: OgTheme = 'light') {
     },
   );
   return render(frame(c, lang, body, side));
+}
+
+export const BANNER_WIDTH = 1200;
+export const BANNER_HEIGHT = 440;
+
+/** A garden daisy (public/garden), as a PNG data URI. The light theme's has a lilac shadow. */
+const daisyData = (theme: OgTheme) =>
+  sharp(join(process.cwd(), 'public/garden', theme === 'light' ? 'daisy-light.svg' : 'daisy.svg'), {
+    density: 300,
+  })
+    .resize(160, 160)
+    .png()
+    .toBuffer()
+    .then((png) => `data:image/png;base64,${png.toString('base64')}`);
+
+/**
+ * The player card (components/PlayerCard.astro) as a wide banner for the GitHub profile README.
+ * SVG, not PNG: GitHub scales it to the README width, and satori already turned the text into paths.
+ * Transparent around the card, so it sits on GitHub's own light or dark background.
+ */
+export async function githubBanner(theme: OgTheme = 'light') {
+  const c = palettes[theme];
+  const lang: Lang = 'en';
+  const max = 5;
+  const img = (src: string, size: number, style: Record<string, unknown> = {}): Node => ({
+    type: 'img',
+    props: { src, width: size, height: size, style },
+  });
+
+  const identity = h(
+    'div',
+    { flex: 1, flexDirection: 'column', gap: 6, minWidth: 0 },
+    h('div', { fontSize: 22, fontWeight: 600, letterSpacing: 4 }, profile.hud[lang]),
+    h(
+      'div',
+      { fontFamily: 'Display', fontSize: 68, lineHeight: 1.05, letterSpacing: -1 },
+      profile.name,
+    ),
+    h('div', { fontSize: 25, fontWeight: 600 }, profile.role[lang]),
+    h('div', { fontSize: 21 }, `${profile.location[lang]} · david-bezin.fr`),
+    profile.availability &&
+      h(
+        'div',
+        { marginTop: 12 },
+        h(
+          'div',
+          {
+            padding: '6px 16px',
+            border: `3px solid ${c.onPastel}`,
+            borderRadius: 999,
+            background: c.butter,
+            fontSize: 21,
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+          },
+          profile.availability[lang],
+        ),
+      ),
+  );
+
+  const stats = h(
+    'div',
+    { flexDirection: 'column', flexShrink: 0, gap: 16, fontSize: 22, fontWeight: 600 },
+    ...profile.stats.map((s) =>
+      h(
+        'div',
+        { alignItems: 'center', justifyContent: 'space-between', gap: 24 },
+        s.label,
+        h(
+          'div',
+          { gap: 6 },
+          ...Array.from({ length: max }, (_, i) =>
+            h('div', {
+              width: 28,
+              height: 20,
+              borderRadius: 4,
+              border: `3px solid ${c.onPastel}`,
+              background: i < s.level ? c.onPastel : 'transparent',
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  const tree = h(
+    'div',
+    // Room around the card for the PLAYER 1 tag (top left), the daisy (top right) and the shadow.
+    // satori sizes are content-box: the card is 1200 − 30 − 44 wide and 440 − 40 − 30 tall,
+    // less its border (2 × 5) and padding (2 × 48, 2 × 36).
+    {
+      width: BANNER_WIDTH,
+      height: BANNER_HEIGHT,
+      padding: '40px 44px 30px 30px',
+      fontFamily: 'Body',
+    },
+    h(
+      'div',
+      {
+        position: 'relative',
+        width: BANNER_WIDTH - 30 - 44 - 10 - 96,
+        height: BANNER_HEIGHT - 40 - 30 - 10 - 72,
+        alignItems: 'center',
+        gap: 40,
+        padding: '36px 48px',
+        background: c.lilac,
+        color: c.onPastel,
+        border: `5px solid ${c.ink}`,
+        borderRadius: 28,
+        boxShadow: `10px 10px 0 ${c.shadow}`,
+      },
+      img(await avatarData(), 170, {
+        borderRadius: 999,
+        border: `5px solid ${c.onPastel}`,
+        transform: 'rotate(-3deg)',
+      }),
+      identity,
+      stats,
+      h(
+        'div',
+        {
+          position: 'absolute',
+          top: -24,
+          left: -18,
+          padding: '6px 16px',
+          background: c.poppy,
+          color: c.onPoppy,
+          border: `3px solid ${c.ink}`,
+          borderRadius: 14,
+          boxShadow: `4px 4px 0 ${c.shadow}`,
+          fontSize: 20,
+          fontWeight: 600,
+          letterSpacing: 3,
+          transform: 'rotate(-6deg)',
+        },
+        'PLAYER 1',
+      ),
+      h('div', { position: 'absolute', top: -30, right: -28 }, img(await daisyData(theme), 64)),
+    ),
+  );
+
+  return satori(tree as never, {
+    width: BANNER_WIDTH,
+    height: BANNER_HEIGHT,
+    fonts: await loadFonts(),
+  });
 }
