@@ -1,12 +1,13 @@
 ---
 import { Image } from 'astro:assets';
-import { timeline } from '../data/profile';
-import type { Lang } from '../i18n/ui';
+import { recommendations, timeline } from '../data/profile';
+import { useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+const t = useTranslations(lang);
 
 /** "Lycée Les Eucalyptus" → "LE" (fallback when there is no logo). */
 const initials = (org: string) =>
@@ -59,6 +60,45 @@ const initials = (org: string) =>
           <h3 class="mt-1 text-xl">{item.title[lang]}</h3>
           <p class="font-semibold">{item.org}</p>
           <p class="mt-2 text-muted">{item.description[lang]}</p>
+          {item.projects && (
+            <ul class="mt-5 space-y-5">
+              {item.projects.map((p) => (
+                <li class="border-t-2 border-dashed border-ink pt-4">
+                  <h4 class="font-display text-lg font-bold">{p.name}</h4>
+                  <p class="font-mono text-xs font-bold text-accent">{p.context[lang]}</p>
+                  {p.role && <p class="mt-1 text-sm font-semibold">{p.role[lang]}</p>}
+                  <p class="mt-2 text-muted">{p.summary[lang]}</p>
+                  <ul class="mt-3 flex flex-wrap gap-2">
+                    {p.stack.map((s) => (
+                      <li class="chip text-accent-2">{s}</li>
+                    ))}
+                  </ul>
+                  <details class="mt-2">
+                    <summary
+                      class="w-fit cursor-pointer py-2 font-display font-bold"
+                      data-umami-event="timeline_project_open"
+                      data-umami-event-project={p.name}
+                    >
+                      {t('about.details')}
+                      <span class="sr-only"> : {p.name}</span>
+                    </summary>
+                    <ul class="mt-1 list-disc space-y-2 pl-5 text-muted">
+                      {p.highlights[lang].map((h) => (
+                        <li>{h}</li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          )}
+          {recommendations.some((r) => r.org === item.org) && (
+            <p class="mt-4">
+              <a href="#recommendations" class="link">
+                {t('about.seeRecommendation')}
+              </a>
+            </p>
+          )}
         </div>
       </div>
     </li>

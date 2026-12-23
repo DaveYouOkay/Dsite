@@ -13,6 +13,7 @@ export const skillRegistry = {
   typescript: { label: 'TypeScript', aliases: ['TS'] },
   nextjs: { label: 'Next.js', aliases: ['Nextjs', 'Next'] },
   react: { label: 'React', aliases: ['React.js', 'ReactJS'] },
+  angular: { label: 'Angular', aliases: [] },
   astro: { label: 'Astro', aliases: [] },
   tailwind: { label: 'Tailwind CSS', aliases: ['Tailwind', 'TailwindCSS'] },
   htmlcss: { label: 'HTML/CSS', aliases: ['HTML', 'CSS'] },

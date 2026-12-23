@@ -20,8 +20,8 @@ export const profile = {
     en: '3 years working on web apps as an apprentice, while earning a degree in virtual reality and game engineering.',
   } satisfies L10n,
   availability: {
-    fr: 'Disponible pour un CDI, 2026',
-    en: 'Open to full-time roles, 2026',
+    fr: 'Disponible pour un CDI',
+    en: 'Open to full-time roles',
   } satisfies L10n | null,
   location: { fr: 'France', en: 'France' } satisfies L10n,
   hud: { fr: 'LVL 4 · JUNIOR', en: 'LVL 4 · JUNIOR' } satisfies L10n,
@@ -63,7 +63,7 @@ export const skills: SkillGroup[] = [
   {
     title: { fr: 'Front-end', en: 'Front-end' },
     tone: 'pink',
-    items: ['typescript', 'nextjs', 'react', 'astro', 'tailwind', 'htmlcss'],
+    items: ['typescript', 'nextjs', 'react', 'angular', 'astro', 'tailwind', 'htmlcss'],
   },
   {
     title: { fr: 'Back-end', en: 'Back-end' },
@@ -82,6 +82,19 @@ export const skills: SkillGroup[] = [
   },
 ];
 
+/** A project done within a timeline entry (e.g. one client mission at a company). */
+export type TimelineProject = {
+  name: string;
+  /** What it is, and for whom. */
+  context: L10n;
+  role?: L10n;
+  summary: L10n;
+  /** Shown as plain chips (free text, not tied to the skill registry). */
+  stack: string[];
+  /** Shown when the visitor opens the details. */
+  highlights: Record<Lang, string[]>;
+};
+
 export type TimelineItem = {
   period: string;
   title: L10n;
@@ -90,6 +103,7 @@ export type TimelineItem = {
   logo?: ImageMetadata;
   location: string;
   description: L10n;
+  projects?: TimelineProject[];
   kind: 'work' | 'school';
   /** Skills used there: they appear in that skill's quest panel. */
   skills?: SkillId[];
@@ -103,15 +117,74 @@ export const timeline: TimelineItem[] = [
     logo: acensiLogo,
     location: 'Paris, France',
     description: {
-      fr: 'Microservice de gestion documentaire intégré à l’écosystème du CRM BoondManager. Authentification HMAC, sessions JWT éphémères, RBAC, base de données temporelle avec historique complet, téléchargements sécurisés en streaming, workflow de développement assisté par IA.',
-      en: 'Document management microservice embedded in the BoondManager CRM ecosystem. HMAC auth, ephemeral JWT sessions, RBAC, temporal DB with full history, secure streaming downloads, AI-assisted dev workflow.',
+      fr: 'Plusieurs applications web full-stack, de l’architecture à la mise en production et à la maintenance.',
+      en: 'Multiple full-stack web applications, from architecture to production and maintenance.',
     },
+    projects: [
+      {
+        name: 'SYNERIX',
+        context: {
+          fr: 'Help-desk · Ministère des Armées',
+          en: 'Help desk · Ministry of Armed Forces',
+        },
+        summary: {
+          fr: 'Plateforme de help-desk multi-tenant, sécurisée, accessible et temps réel.',
+          en: 'Secure, accessible, real-time multi-tenant help desk platform.',
+        },
+        stack: ['React', 'Redux Toolkit', 'MUI', 'Node.js', 'Fastify', 'PostgreSQL', 'Redis'],
+        highlights: {
+          fr: [
+            'Architecture multi-tenant isolée par domaine, SSO Azure et Azure AD (LDAP), permissions fines et respect des standards OWASP.',
+            'Latence fortement réduite grâce au cache Redis, notifications en direct avec Socket.io.',
+            '100 % de couverture de code (Jest, Cypress), conformité RGAA et internationalisation.',
+            'Journaux d’audit immuables avec annulation et rétablissement des actions.',
+            'CI/CD Jenkins, Docker, audit des licences open source et documentation technique (DAT, VSR, MEP).',
+          ],
+          en: [
+            'Multi-tenant architecture isolated by domain, Azure SSO and Azure AD (LDAP), granular permissions and OWASP security standards.',
+            'Drastically reduced latency with Redis caching, and live notifications with Socket.io.',
+            '100% code coverage (Jest, Cypress), RGAA accessibility compliance and internationalization.',
+            'Immutable audit logs with undo/redo.',
+            'Jenkins CI/CD, Docker, open source license audits and technical documentation (architecture, operations, deployment).',
+          ],
+        },
+      },
+      {
+        name: 'DocsApp',
+        context: { fr: 'Gestion documentaire', en: 'Document management' },
+        role: {
+          fr: 'Lead développeur et gestion d’équipe',
+          en: 'Lead developer and team management',
+        },
+        summary: {
+          fr: 'Microservice sécurisé de gestion documentaire, intégré au CRM BoondManager.',
+          en: 'Secure document management microservice, embedded in the BoondManager CRM.',
+        },
+        stack: ['Angular', 'NgRx', 'Python', 'Flask', 'SQLAlchemy', 'PostgreSQL'],
+        highlights: {
+          fr: [
+            'Intégration par iframe avec authentification HMAC, sessions JWT éphémères et contrôle d’accès par rôles (RBAC).',
+            'Base de données temporelle avec versions et historique, synchronisation asynchrone avec le CRM.',
+            'Fichiers servis en streaming sécurisé, sans jamais exposer directement le stockage.',
+            'Conteneurs Docker/Nginx, tests E2E Cypress, documentation d’API Swagger et workflow de développement assisté par des agents IA.',
+          ],
+          en: [
+            'Iframe integration with HMAC handshake authentication, ephemeral JWT sessions and role-based access control (RBAC).',
+            'Temporal database with versioning and history, and asynchronous CRM data synchronization.',
+            'Secure file streaming that never exposes the storage directly.',
+            'Docker/Nginx containers, Cypress E2E tests, Swagger API documentation and a development workflow assisted by AI agents.',
+          ],
+        },
+      },
+    ],
     skills: [
       'typescript',
       'nodejs',
       'nestjs',
       'nextjs',
       'react',
+      'angular',
+      'python',
       'postgresql',
       'rest',
       'docker',
@@ -123,10 +196,10 @@ export const timeline: TimelineItem[] = [
   {
     period: '2024 - 2026',
     title: {
-      fr: 'Master d’Ingénierie Réalité Virtuelle & Jeu Vidéo',
-      en: 'Master Degree in Virtual Reality & Video Game engineering',
+      fr: 'Études de niveau Master en ingénierie réalité virtuelle & jeu vidéo',
+      en: 'Master’s-level studies in virtual reality & video game engineering',
     },
-    org: "École Supérieure de Génie d'Informatique",
+    org: 'École Supérieure de Génie Informatique',
     logo: esgiLogo,
     location: 'Paris, France',
     description: {
@@ -140,9 +213,9 @@ export const timeline: TimelineItem[] = [
     period: '2023 - 2024',
     title: {
       fr: 'Bachelor d’ingénierie réalité virtuelle & jeu vidéo',
-      en: 'Bachelor Degree in virtual reality & game engineering',
+      en: 'Bachelor’s degree in virtual reality & game engineering',
     },
-    org: "École Supérieure de Génie d'Informatique",
+    org: 'École Supérieure de Génie Informatique',
     logo: esgiLogo,
     location: 'Paris, France',
     description: {
@@ -169,13 +242,13 @@ export const timeline: TimelineItem[] = [
     period: '2021 - 2023',
     title: {
       fr: 'Brevet de Technicien Supérieur Système Numérique option Informatique et Réseaux',
-      en: 'Brevet de Technicien Supérieur Système Numérique option Informatique et Réseaux',
+      en: 'BTS in digital systems, IT and networks (two-year technical degree)',
     },
     org: 'Lycée Les Eucalyptus',
     location: 'Nice, France',
     description: {
-      fr: 'Networks, C++ and Qt Application',
-      en: 'Networks, C++ and Qt Application',
+      fr: 'Réseaux, C++ et application Qt',
+      en: 'Networks, C++ and a Qt application',
     },
     skills: ['cpp', 'linux'],
     kind: 'school',
@@ -184,7 +257,7 @@ export const timeline: TimelineItem[] = [
     period: '2018 - 2021',
     title: {
       fr: 'Baccalauréat Professionnel Technicien Menuisier Agenceur',
-      en: 'Baccalauréat Professionnel Technicien Menuisier Agenceur',
+      en: 'Vocational Baccalaureate in joinery and interior fitting',
     },
     org: 'Lycée Professionnel Léon Chiris',
     location: 'Grasse, France',
@@ -194,5 +267,60 @@ export const timeline: TimelineItem[] = [
     },
     skills: [],
     kind: 'school',
+  },
+];
+
+export type Recommendation = {
+  /** Short excerpt, word for word from the letter (translated for the other language). */
+  quote: L10n;
+  author: string;
+  authorRole: L10n;
+  /** Same spelling as the timeline item's `org`: its card then links to this section. */
+  org: string;
+  /** Public copy of the letter in public/ (no signature, phone or email), e.g. '/letters/acensi.pdf'. */
+  pdf?: string;
+};
+
+/** The section on the About page stays hidden while this is empty. */
+export const recommendations: Recommendation[] = [
+  {
+    quote: {
+      en: 'Mr. BEZIN is highly appreciated by the entire team for both his technical contributions and his attitude. He is always willing to help others, regardless of seniority, supporting both experienced developers and newly arrived interns alike. His collaborative mindset and reliability make him a valued team member.',
+      fr: "M. BEZIN est très apprécié par l'ensemble de l'équipe, tant pour ses apports techniques que pour son attitude. Il est toujours prêt à aider les autres, quel que soit leur ancienneté, et apporte son soutien aussi bien aux développeurs expérimentés qu'aux stagiaires nouvellement arrivés. Son esprit de collaboration et sa fiabilité font de lui un membre précieux de l'équipe.",
+    },
+    author: 'MBENGUE Massamba',
+    authorRole: { en: 'Software Architect', fr: 'Architecte Logiciel' },
+    org: 'ACENSI',
+    pdf: '/letters/acensi.pdf',
+  },
+  {
+    quote: {
+      en: 'Mr. BEZIN has integrated perfectly into the class, helping other students when necessary. He has no record of absenteeism.\n In computer science, his dedication and motivation are undeniable. He pays close attention during lectures and when instructions are given during exercise sessions. He is committed to producing high-quality work that best meets the requirements set for him.\n However, this student does display a certain reserve, which he is trying to overcome as best he can. This does not, however, detract from the quality of his work.',
+      fr: "M. BEZIN est parfaitement intégré à la classe, aidant d’autres étudiants quand cela s’avère nécessaire. Aucun reproche ne peut lui être adressé pour absentéisme.\n En informatique, son sérieux et sa motivation sont incontestables. Il est à l’écoute lors des enseignements et des consignes pendant les séances d’exercices. Il est soucieux de produire un travail de qualité et correspondant au mieux à ce qui lui est demandé.\n On pourra néanmoins remarquer, de la part de cet étudiant, une certaine réserve qu'il essaie de surmonter du mieux qu'il peut. Cela ne nuit cependant pas à la qualité de son travail.",
+    },
+    author: 'NAVARRO Emmanuel, SALL Mamadou',
+    authorRole: { en: 'Computer science teachers', fr: "Professeurs d'informatique" },
+    org: 'Lycée Les Eucalyptus',
+    pdf: '/letters/lle-informatique.pdf',
+  },
+  {
+    quote: {
+      en: 'Throughout these past two years, he has proven himself to be a driving force in his class through his insightful and thoughtful contributions, which have consistently enriched my courses. David BEZIN is a student with whom I can converse naturally.\n Resourceful and well-read, he is able to explain computer science concepts in a clear and relevant way.\n He has performed well in both English and computer science. I will miss not being able to work with him next year.',
+      fr: 'Tout au long de ces deux ans, il a montré qu’il était un élément moteur de sa classe de par ses participations fines et éclairantes qui ont toujours enrichi mes cours. David BEZIN est un étudiant avec qui je peux converser de façon naturelle.\n Plein de ressources et cultivé, il est capable de vulgariser des savoirs informatiques de façon pertinente.\n Il a donné satisfaction en anglais et en informatique. Je regretterai de ne plus pouvoir travailler avec lui l’année prochaine.',
+    },
+    author: 'IAMSUDHA Glwadys',
+    authorRole: { en: 'English teacher', fr: "Professeur d'anglais" },
+    org: 'Lycée Les Eucalyptus',
+    pdf: '/letters/lle-anglais.pdf',
+  },
+  {
+    quote: {
+      en: 'I must admit that we rarely take on an intern at this level of education, but I was pleasantly surprised by his knowledge, enthusiasm, and willingness to explore an environment that was new to him.\n First and foremost, he was able to adapt well to the CNRS work environment in which he was integrated. He worked independently at times, which is exactly what we look for in our field.\n David BEZIN also possesses personal qualities that allowed him to integrate seamlessly into our team and with the other staff members of the Regional Delegation.\n I wholeheartedly recommend David BEZIN for whatever career path he chooses to pursue.',
+      fr: "Je dois reconnaître que nous prenons rarement un stagiaire de ce niveau d’étude, mais j’ai été agréablement surpris par son niveau de connaissance, son enthousiasme et sa volonté de découvrir un environnement inconnu pour lui.\n Il a su tout d'abord bien prendre en compte l'environnement de travail du CNRS dans lequel il était intégré. Il a été autonome dans certains moments, ce que nous cherchons dans notre milieu.\n David BEZIN a aussi des qualités humaines qui lui ont permis de s'intégrer dans notre équipe et avec les autres personnels de la Délégation Régionale.\n Je recommande sans réserve David BEZIN dans les évolutions qu'il veut mener.",
+    },
+    author: 'GERVASONI Eric',
+    authorRole: { en: 'Head of Information Systems', fr: "Responsable des Systèmes d'Information" },
+    org: 'Centre National de la Recherche Scientifique (C.N.R.S)',
+    pdf: '/letters/cnrs.pdf',
   },
 ];

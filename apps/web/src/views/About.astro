@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import Timeline from '../components/Timeline.astro';
+import Recommendations from '../components/Recommendations.astro';
 import SkillGrid from '../components/SkillGrid.astro';
 import CvButton from '../components/CvButton.astro';
 import PlayerCard from '../components/PlayerCard.astro';
-import { profile } from '../data/profile';
+import { profile, recommendations } from '../data/profile';
 import { alternatesFor, routes, useTranslations, type Lang } from '../i18n/ui';
 import { breadcrumbs, profilePage } from '../lib/schema';
 
@@ -57,8 +58,17 @@ const site = Astro.site!;
     </div>
   </section>
 
+  {recommendations.length > 0 && (
+    <section class="container-page py-8" aria-labelledby="recommendations">
+      <SectionTitle kicker="02">
+        <span id="recommendations">{t('about.recommendations')}</span>
+      </SectionTitle>
+      <Recommendations lang={lang} />
+    </section>
+  )}
+
   <section class="container-page py-8" aria-labelledby="skills">
-    <SectionTitle kicker="02">
+    <SectionTitle kicker={recommendations.length > 0 ? '03' : '02'}>
       <span id="skills">{t('home.skills')}</span>
     </SectionTitle>
     <SkillGrid lang={lang} />

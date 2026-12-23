@@ -1,0 +1,45 @@
+---
+import { recommendations } from '../data/profile';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+/** Quote with its marks, one entry per paragraph ("\n" in the data separates them). */
+const paragraphs = (quote: string) =>
+  (lang === 'fr' ? `« ${quote} »` : `“${quote}”`).split('\n').map((p) => p.trim());
+---
+
+<ul class="max-w-3xl space-y-6">
+  {recommendations.map((r) => (
+    <li>
+      <figure class="sticker bg-surface p-6 sm:p-8">
+        <blockquote class="space-y-3 font-serif text-xl italic">
+          {paragraphs(r.quote[lang]).map((p) => (
+            <p>{p}</p>
+          ))}
+        </blockquote>
+        <figcaption class="mt-4">
+          <p class="font-semibold">{r.author}</p>
+          <p class="text-muted">
+            {r.authorRole[lang]} · {r.org}
+          </p>
+        </figcaption>
+        {r.pdf && (
+          <a
+            href={r.pdf}
+            class="btn btn-secondary mt-6"
+            data-umami-event="recommendation_open"
+            data-umami-event-org={r.org}
+          >
+            <span class="min-w-0">{t('about.readLetter')}</span>
+            <span class="font-mono text-xs">PDF</span>
+          </a>
+        )}
+      </figure>
+    </li>
+  ))}
+</ul>
