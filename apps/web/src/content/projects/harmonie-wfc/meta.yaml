@@ -4,7 +4,7 @@ role: school
 date: 2025-06
 cover: ./cover.jpg
 featured: true
-order: 20
+order: 10
 links:
   github: 'https://github.com/Onsraa/harmonies-wfc'
 lab: wfc

@@ -1,12 +1,21 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
-import { createMailer, mailerConfigFromEnv } from './mailer.js';
+import { createMailer, mailerConfigFromEnv, missingMailerSettings } from './mailer.js';
 import { createStatusService } from './status.js';
 
 const port = Number(process.env.PORT ?? 8787);
+const mailerConfig = mailerConfigFromEnv();
+
+// In production, stop here instead of accepting messages that would only reach the logs.
+const missing = missingMailerSettings(mailerConfig);
+if (process.env.NODE_ENV === 'production' && missing.length > 0) {
+  console.error(`[api] missing SMTP settings: ${missing.join(', ')}. Refusing to start.`);
+  process.exit(1);
+}
+
 const kumaUrl = process.env.KUMA_URL;
 const app = createApp({
-  mailer: createMailer(mailerConfigFromEnv()),
+  mailer: createMailer(mailerConfig),
   status: kumaUrl
     ? createStatusService({ kumaUrl, slug: process.env.KUMA_STATUS_SLUG || 'portfolio' })
     : undefined,

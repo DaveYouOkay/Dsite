@@ -25,6 +25,14 @@ export function mailerConfigFromEnv(env: NodeJS.ProcessEnv = process.env): Maile
   };
 }
 
+/** Names of the settings still needed to really send mail (empty: ready). */
+export const missingMailerSettings = (cfg: MailerConfig): string[] => [
+  ...(cfg.host ? [] : ['SMTP_HOST']),
+  ...(cfg.from ? [] : ['SMTP_FROM']),
+  ...(cfg.to ? [] : ['CONTACT_TO']),
+  ...(cfg.user && !cfg.pass ? ['SMTP_PASS'] : []),
+];
+
 const format = (m: ContactMessage) =>
   [`Name: ${m.name}`, `Email: ${m.email}`, `Language: ${m.lang}`, '', m.message].join('\n');
 

@@ -28,6 +28,8 @@ services:
     env_file:
       - path: apps/api/.env
         required: false
+    environment:
+      NODE_ENV: development # without SMTP settings, log messages instead of refusing to start
 
   umami:
     profiles: [analytics]

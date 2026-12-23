@@ -85,7 +85,8 @@ const field =
   type Umami = { track: (event: string, data?: Record<string, unknown>) => void };
 
   document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
-    // Time-trap: bots usually submit instantly.
+    // Time-trap: bots usually submit instantly. Set once per page load and never reset: the API
+    // silently drops a send that looks too fast, so a quick retry after an error would be lost.
     const ts = form.elements.namedItem('ts') as HTMLInputElement;
     ts.value = String(Date.now());
 
@@ -119,7 +120,6 @@ const field =
       } finally {
         button.disabled = false;
         button.textContent = label;
-        ts.value = String(Date.now());
         (window as unknown as { umami?: Umami }).umami?.track('contact_submit', { success: ok });
       }
     });

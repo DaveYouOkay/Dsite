@@ -4,7 +4,7 @@ role: school
 date: 2024-06
 cover: ./cover.png
 featured: true
-order: 20
+order: 11
 links:
   github: 'https://github.com/Chachoune963/FinalBlenderProject_3A_RVJV/tree/designUi'
 gallery:
